@@ -18,18 +18,18 @@ actor "Enseignant\nencadrant" as Prof
 actor "Étudiant\nstagiaire" as Etu
 
 rectangle "Gestion des stages et du suivi des étudiants" {
-  usecase "Gérer les étudiants\net les enseignants" as A1
-  usecase "Gérer les entreprises\nd’accueil" as A2
-  usecase "Créer un stage et affecter\nun encadrant à l’étudiant" as A3
-  usecase "Consulter les stages\net leurs statistiques" as A4
-  usecase "Consulter ses étudiants\naffectés" as P1
-  usecase "Gérer les réunions\nde suivi" as P2
-  usecase "Ajouter des observations\net des recommandations" as P3
-  usecase "Valider les étapes\ndu stage" as P4
-  usecase "Consulter les informations\nde son stage" as E1
-  usecase "Déclarer l’avancement\nde ses travaux" as E2
-  usecase "Déposer les informations ou\nles liens de ses livrables" as E3
-  usecase "Consulter les observations\nde son encadrant" as E4
+  usecase "Gérer les étudiants et les\nenseignants." as A1
+  usecase "Gérer les entreprises\nd'accueil." as A2
+  usecase "Affecter un enseignant à un\nétudiant." as A3
+  usecase "Consulter les stages et leurs\nstatistiques." as A4
+  usecase "Consulter les étudiants\naffectés." as P1
+  usecase "Gérer les réunions de suivi." as P2
+  usecase "Ajouter des observations et\ndes recommandations." as P3
+  usecase "Valider les étapes de\nprogression du stage." as P4
+  usecase "Consulter les informations de\nson stage." as E1
+  usecase "Déclarer l'avancement de ses\ntravaux." as E2
+  usecase "Déposer les informations ou\nliens vers ses livrables." as E3
+  usecase "Consulter les observations de\nson encadrant." as E4
   usecase "S'authentifier" as Auth #D8EFEA
 }
 
