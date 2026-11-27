@@ -1,0 +1,61 @@
+@startuml
+left to right direction
+skinparam dpi 155
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 15
+skinparam ArrowColor #546979
+skinparam ArrowFontSize 12
+skinparam usecaseBorderColor #567588
+skinparam usecaseBackgroundColor #F7FAFC
+skinparam actorBorderColor #173B52
+skinparam rectangleBorderColor #9BAEBA
+skinparam nodesep 17
+skinparam ranksep 42
+
+actor "Administrateur\npédagogique" as Admin
+actor "Enseignant\nencadrant" as Prof
+actor "Étudiant\nstagiaire" as Etu
+
+rectangle "Gestion des stages et du suivi des étudiants" {
+  usecase "Gérer les étudiants\net les enseignants" as A1
+  usecase "Gérer les entreprises\nd’accueil" as A2
+  usecase "Créer un stage et affecter\nun encadrant à l’étudiant" as A3
+  usecase "Consulter les stages\net leurs statistiques" as A4
+  usecase "Consulter ses étudiants\naffectés" as P1
+  usecase "Gérer les réunions\nde suivi" as P2
+  usecase "Ajouter des observations\net des recommandations" as P3
+  usecase "Valider les étapes\ndu stage" as P4
+  usecase "Consulter les informations\nde son stage" as E1
+  usecase "Déclarer l’avancement\nde ses travaux" as E2
+  usecase "Déposer les informations ou\nles liens de ses livrables" as E3
+  usecase "Consulter les observations\nde son encadrant" as E4
+  usecase "S'authentifier" as Auth #D8EFEA
+}
+
+Admin -- A1
+Admin -- A2
+Admin -- A3
+Admin -- A4
+Prof -- P1
+Prof -- P2
+Prof -- P3
+Prof -- P4
+Etu -- E1
+Etu -- E2
+Etu -- E3
+Etu -- E4
+
+A1 ..> Auth : <<include>>
+A2 ..> Auth : <<include>>
+A3 ..> Auth : <<include>>
+A4 ..> Auth : <<include>>
+P1 ..> Auth : <<include>>
+P2 ..> Auth : <<include>>
+P3 ..> Auth : <<include>>
+P4 ..> Auth : <<include>>
+E1 ..> Auth : <<include>>
+E2 ..> Auth : <<include>>
+E3 ..> Auth : <<include>>
+E4 ..> Auth : <<include>>
+@enduml
