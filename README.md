@@ -28,7 +28,9 @@ Application Spring Boot qui permet à un établissement de gérer les étudiants
 |---|---|---|
 | **Administrateur pédagogique** | Gérer les étudiants, les enseignants et les entreprises d'accueil · Affecter un enseignant encadrant à un étudiant · Consulter les stages et leurs statistiques | SSR (Thymeleaf) |
 | **Enseignant encadrant** | Consulter ses étudiants affectés · Gérer les réunions de suivi · Ajouter des observations et des recommandations · Valider les étapes de progression | SSR (Thymeleaf) |
-| **Étudiant stagiaire** | Consulter son stage · Déclarer l'avancement de ses travaux · Déposer les liens vers ses livrables · Lire les observations de son encadrant | CSR (JavaScript + API REST) |
+| **Étudiant stagiaire** | Consulter son stage · Déclarer l'avancement de ses travaux · Déposer les liens vers ses livrables · Lire les observations de son encadrant · **Demander une réunion avec son encadrant** ✚ | CSR (JavaScript + API REST) |
+
+✚ **Amélioration proposée par l'équipe**, en plus du sujet : l'étudiant demande une réunion, l'encadrant l'accepte (en fixant la date) ou la refuse avec un motif. Elle est suivie par les tickets #47, #48 et #49 (label `amelioration`).
 
 ---
 
@@ -97,9 +99,9 @@ src/main/resources/
 
 | Membre | GitHub | Rôle (sujet) | Périmètre | Tickets |
 |---|---|---|---|---|
-| **Wissal Amri** | [@AmriWissal](https://github.com/AmriWissal) | Étudiant 3 — métier, persistance et intégration | Entités JPA, repositories, services, Docker, tests de persistance | [15 tickets](https://github.com/AmriWissal/gestion-stages-spring-boot/issues?q=is%3Aissue+assignee%3AAmriWissal) |
-| **Ali Feki** | [@Ali-Feki-iit](https://github.com/Ali-Feki-iit) | Étudiant 1 — SSR et interface web | Pages Thymeleaf, contrôleurs MVC, formulaires, navigation | [15 tickets](https://github.com/AmriWissal/gestion-stages-spring-boot/issues?q=is%3Aissue+assignee%3AAli-Feki-iit) |
-| **Yessine Ben Ameur** | [@Weldiameur](https://github.com/Weldiameur) | Étudiant 2 — API REST et CSR | Contrôleurs REST, DTO, sécurité, gestion des erreurs, front CSR, CI | [14 tickets](https://github.com/AmriWissal/gestion-stages-spring-boot/issues?q=is%3Aissue+assignee%3AWeldiameur) |
+| **Wissal Amri** | [@AmriWissal](https://github.com/AmriWissal) | Étudiant 3 — métier, persistance et intégration | Entités JPA, repositories, services, Docker, tests de persistance | [16 tickets](https://github.com/AmriWissal/gestion-stages-spring-boot/issues?q=is%3Aissue+assignee%3AAmriWissal) |
+| **Ali Feki** | [@Ali-Feki-iit](https://github.com/Ali-Feki-iit) | Étudiant 1 — SSR et interface web | Pages Thymeleaf, contrôleurs MVC, formulaires, navigation | [16 tickets](https://github.com/AmriWissal/gestion-stages-spring-boot/issues?q=is%3Aissue+assignee%3AAli-Feki-iit) |
+| **Yessine Ben Ameur** | [@Weldiameur](https://github.com/Weldiameur) | Étudiant 2 — API REST et CSR | Contrôleurs REST, DTO, sécurité, gestion des erreurs, front CSR, CI | [15 tickets](https://github.com/AmriWissal/gestion-stages-spring-boot/issues?q=is%3Aissue+assignee%3AWeldiameur) |
 
 ---
 
@@ -112,10 +114,10 @@ Chaque sprint est une [milestone GitHub](https://github.com/AmriWissal/gestion-s
 | [Sprint 0](https://github.com/AmriWissal/gestion-stages-spring-boot/milestone/1) | Cadrage, conception UML, initialisation du projet et CI | 04/12/2026 | 10 |
 | [Sprint 1](https://github.com/AmriWissal/gestion-stages-spring-boot/milestone/2) | Socle technique : entités, services CRUD, sécurité, erreurs, CRUD administrateur | 18/12/2026 | 10 |
 | [Sprint 2](https://github.com/AmriWissal/gestion-stages-spring-boot/milestone/3) | Stages, affectation des encadrants, espace enseignant | 08/01/2027 | 8 |
-| [Sprint 3](https://github.com/AmriWissal/gestion-stages-spring-boot/milestone/4) | Espace étudiant (CSR) et statistiques | 22/01/2027 | 7 |
+| [Sprint 3](https://github.com/AmriWissal/gestion-stages-spring-boot/milestone/4) | Espace étudiant (CSR), statistiques et demande de réunion | 22/01/2027 | 10 |
 | [Sprint 4](https://github.com/AmriWissal/gestion-stages-spring-boot/milestone/5) | Tests, Docker, rapport, vidéo et livraison `v1.0.0` | 05/02/2027 | 9 |
 
-**État au 27/11/2026 :** 44 tickets ouverts, 0 terminé. #2 (cas d'utilisation) est en cours, en revue dans la PR #45. L'état à jour est dans le [tableau des sprints](https://github.com/users/AmriWissal/projects/1).
+**État au 27/11/2026 :** 47 tickets ouverts, 0 terminé. #2 (cas d'utilisation) est en cours, en revue dans la PR #45. L'état à jour est dans le [tableau des sprints](https://github.com/users/AmriWissal/projects/1).
 
 ---
 
@@ -176,7 +178,7 @@ Chaque ticket contient un contexte, une liste de tâches, des critères d'accept
 </details>
 
 <details>
-<summary><strong>Sprint 3 — Espace étudiant (CSR) et statistiques</strong> (7 tickets)</summary>
+<summary><strong>Sprint 3 — Espace étudiant (CSR) et statistiques</strong> (10 tickets)</summary>
 
 | # | Ticket | Responsable |
 |---|---|---|
@@ -187,6 +189,9 @@ Chaque ticket contient un contexte, une liste de tâches, des critères d'accept
 | #33 | StatistiqueService : indicateurs des stages | Wissal |
 | #34 | Administrateur : tableau de bord des statistiques | Ali |
 | #35 | Administrateur : consultation et recherche des stages | Ali |
+| #47 | ✚ Demande de réunion par l'étudiant : modèle et SuiviService | Wissal |
+| #48 | ✚ Étudiant : demander une réunion à son encadrant (endpoint + formulaire) | Yessine |
+| #49 | ✚ Enseignant : traiter les demandes de réunion (accepter / refuser) | Ali |
 
 </details>
 
@@ -209,7 +214,7 @@ Chaque ticket contient un contexte, une liste de tâches, des critères d'accept
 
 **Chemin critique :** #9 et #1 → #3 (diagramme de classes) → #11 → #14 → #21 → #22 → #29 → #36. Le ticket #3 bloque presque tous les autres : il doit être validé par les trois membres en premier.
 
-**Labels :** un label par membre (`membre:wissal`, `membre:ali`, `membre:yessine`), un par type de travail (`conception`, `uml`, `infra`, `persistance`, `metier`, `securite`, `ssr`, `api`, `csr`, `feature`, `test`, `docker`, `documentation`, `rapport`, `livraison`) et `priorite:haute` pour les tickets qui en bloquent d'autres.
+**Labels :** un label par membre (`membre:wissal`, `membre:ali`, `membre:yessine`), un par type de travail (`conception`, `uml`, `infra`, `persistance`, `metier`, `securite`, `ssr`, `api`, `csr`, `feature`, `test`, `docker`, `documentation`, `rapport`, `livraison`), `priorite:haute` pour les tickets qui en bloquent d'autres et `amelioration` pour les fonctionnalités ajoutées par l'équipe.
 
 ---
 
@@ -234,7 +239,7 @@ Les détails (commits, Pull Requests, fusion vers `main`, définition de « term
 | Livrable | Où | Ticket |
 |---|---|---|
 | Cahier des charges | `docs/cahier-des-charges.md` | #1 |
-| Diagrammes UML (sources PlantUML + PNG, commentés) | `docs/uml/` | #2 à #8 |
+| Diagrammes UML (sources draw.io `.drawio` + export PNG, commentés) | `docs/uml/` | #2 à #8 |
 | Contrat de l'API REST | `docs/api.md` + Swagger UI (`/swagger-ui.html`) | #6, #20 |
 | Rapport (15 à 20 pages, 6 parties) | dépôt sur la plateforme du cours | #40, #41, #42 |
 | Vidéo de présentation | dépôt sur la plateforme du cours | #44 |
