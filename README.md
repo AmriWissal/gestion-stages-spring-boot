@@ -43,7 +43,11 @@ Le backlog complet est dans les **Issues** (une milestone par sprint) et dans le
 
 ## Règles de travail
 
-Voir [CONTRIBUTING.md](CONTRIBUTING.md) : une branche par ticket, une Pull Request relue par un autre membre avant chaque fusion dans `main`.
+- `main` : branche principale, versions stables uniquement (une fusion par fin de sprint, `v1.0.0` à la livraison).
+- `develop` : branche d'intégration du travail des trois membres.
+- `feature/<n°>-…` : une branche par ticket, créée depuis `develop`, fusionnée dans `develop` par Pull Request relue par un autre membre.
+
+Détails dans [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Lancer le projet
 
