@@ -3,36 +3,30 @@ left to right direction
 skinparam dpi 155
 skinparam shadowing false
 skinparam defaultFontName "DejaVu Sans"
-skinparam defaultFontSize 15
-skinparam ArrowColor #546979
-skinparam ArrowFontSize 12
-skinparam usecaseBorderColor #567588
 skinparam usecaseBackgroundColor #F7FAFC
-skinparam actorBorderColor #173B52
-skinparam rectangleBorderColor #9BAEBA
+skinparam ArrowColor #546979
 skinparam nodesep 17
 skinparam ranksep 42
 
 actor "Administrateur\npédagogique" as Admin
 actor "Enseignant\nencadrant" as Prof
 actor "Étudiant\nstagiaire" as Etu
-
 rectangle "Gestion des stages et du suivi des étudiants" {
-  usecase "Gérer les étudiants et les\nenseignants." as A1
-  usecase "Gérer les entreprises\nd'accueil." as A2
-  usecase "Affecter un enseignant à un\nétudiant." as A3
-  usecase "Consulter les stages et leurs\nstatistiques." as A4
-  usecase "Consulter les étudiants\naffectés." as P1
-  usecase "Gérer les réunions de suivi." as P2
-  usecase "Ajouter des observations et\ndes recommandations." as P3
-  usecase "Valider les étapes de\nprogression du stage." as P4
-  usecase "Consulter les informations de\nson stage." as E1
-  usecase "Déclarer l'avancement de ses\ntravaux." as E2
-  usecase "Déposer les informations ou\nliens vers ses livrables." as E3
-  usecase "Consulter les observations de\nson encadrant." as E4
+  usecase "Gérer les étudiants et les\nenseignants" as A1
+  usecase "Gérer les entreprises\nd'accueil" as A2
+  usecase "Affecter un enseignant à un\nétudiant" as A3
+  usecase "Consulter les stages et leurs\nstatistiques" as A4
+  usecase "Consulter les étudiants\naffectés" as P1
+  usecase "Gérer les réunions de suivi" as P2
+  usecase "Ajouter des observations et\ndes recommandations" as P3
+  usecase "Valider les étapes de\nprogression du stage" as P4
+  usecase "Consulter les informations de\nson stage" as E1
+  usecase "Déclarer l'avancement de ses\ntravaux" as E2
+  usecase "Déposer les informations ou\nliens vers ses livrables" as E3
+  usecase "Consulter les observations de\nson encadrant" as E4
+  usecase "Demander une réunion avec\nson encadrant" as E5
   usecase "S'authentifier" as Auth #D8EFEA
 }
-
 Admin -- A1
 Admin -- A2
 Admin -- A3
@@ -45,7 +39,7 @@ Etu -- E1
 Etu -- E2
 Etu -- E3
 Etu -- E4
-
+Etu -- E5
 A1 ..> Auth : <<include>>
 A2 ..> Auth : <<include>>
 A3 ..> Auth : <<include>>
@@ -58,4 +52,5 @@ E1 ..> Auth : <<include>>
 E2 ..> Auth : <<include>>
 E3 ..> Auth : <<include>>
 E4 ..> Auth : <<include>>
+E5 ..> Auth : <<include>>
 @enduml

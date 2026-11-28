@@ -1,11 +1,9 @@
-# Cas d’utilisation — Gestion des stages et du suivi des étudiants
+# Gestion des stages — Cas d’utilisation
 
-![Diagramme des cas d’utilisation du cahier des charges](cas-utilisation.png)
+![Les trois acteurs et leurs cas d’utilisation](cas-utilisation.png)
 
-## Commentaire pour le rapport
+Le diagramme reprend les douze fonctionnalités du cahier des charges et ajoute la demande de réunion figurant dans la version finale de l’équipe. L’administrateur pédagogique dispose de quatre cas de gestion et de consultation. L’enseignant encadrant dispose de quatre cas consacrés au suivi des étudiants affectés. L’étudiant stagiaire dispose de cinq cas : consulter son stage, déclarer son avancement, déposer ses livrables, consulter les observations de son encadrant et lui demander une réunion.
 
-Le diagramme représente les douze fonctionnalités du cahier des charges. Chaque acteur est placé à l’extérieur du système et relié à ses quatre cas d’utilisation. Les libellés reprennent ceux de l’énoncé pour que chaque exigence puisse être retrouvée sur le diagramme. Ainsi, « Affecter un enseignant à un étudiant. » appartient à l’administrateur pédagogique. L’enseignant encadrant peut ensuite consulter les étudiants affectés.
+La demande de réunion et la gestion des réunions représentent deux objectifs distincts. L’étudiant prend l’initiative de la demande ; l’enseignant assure la gestion du suivi. Chaque cas protégé inclut « S’authentifier ». Une session déjà ouverte satisfait cette exigence. Les droits dépendent ensuite du rôle et du stage concerné.
 
-Les associations indiquent qui intervient. Par exemple, l’enseignant ajoute des observations et des recommandations, tandis que l’étudiant consulte les observations de son encadrant. Chaque cas protégé inclut « S’authentifier » conformément au ticket #2. Ce cas commun représente une exigence d’accès transversale et figure en plus des douze fonctionnalités métier. Une session déjà ouverte satisfait cette exigence.
-
-[Source PlantUML](cas-utilisation.puml)
+[Diagramme draw.io de référence](cas-utilisation.drawio) · [Source PlantUML de l’export PNG](cas-utilisation.puml)
