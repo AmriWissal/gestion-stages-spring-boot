@@ -4,7 +4,7 @@ Mini-projet **Architectures logicielles évoluées : Framework Spring** — IIT,
 
 Application Spring Boot qui permet à un établissement de gérer les étudiants en stage, les entreprises d'accueil, les enseignants encadrants et les étapes du suivi des stages.
 
-**Accès rapide :** [Backlog (Issues)](https://github.com/AmriWissal/gestion-stages-spring-boot/issues) · [Tableau des sprints](https://github.com/users/AmriWissal/projects/1) · [Milestones](https://github.com/AmriWissal/gestion-stages-spring-boot/milestones) · [Pull Requests](https://github.com/AmriWissal/gestion-stages-spring-boot/pulls) · [Règles de collaboration](DEVELOP.md)
+**Accès rapide :** [Cahier des charges](docs/cahier-des-charges.md) · [Backlog (Issues)](https://github.com/AmriWissal/gestion-stages-spring-boot/issues) · [Tableau des sprints](https://github.com/users/AmriWissal/projects/1) · [Milestones](https://github.com/AmriWissal/gestion-stages-spring-boot/milestones) · [Pull Requests](https://github.com/AmriWissal/gestion-stages-spring-boot/pulls) · [Règles de collaboration](DEVELOP.md)
 
 ---
 
@@ -115,7 +115,7 @@ Chaque sprint est une [milestone GitHub](https://github.com/AmriWissal/gestion-s
 | [Sprint 3](https://github.com/AmriWissal/gestion-stages-spring-boot/milestone/4) | Espace étudiant (CSR) et statistiques | 22/01/2027 | 7 |
 | [Sprint 4](https://github.com/AmriWissal/gestion-stages-spring-boot/milestone/5) | Tests, Docker, rapport, vidéo et livraison `v1.0.0` | 05/02/2027 | 9 |
 
-**État au 27/11/2026 :** 44 tickets ouverts, 0 terminé. #2 (cas d'utilisation) est en cours, en revue dans la PR #45. L'état à jour est dans le [tableau des sprints](https://github.com/users/AmriWissal/projects/1).
+**État au 30/11/2026 :** 44 tickets ouverts, 0 terminé. #1 (cahier des charges) et #2 (cas d'utilisation, PR #45) sont en revue. L'état à jour est dans le [tableau des sprints](https://github.com/users/AmriWissal/projects/1).
 
 ---
 
@@ -233,7 +233,7 @@ Les détails (commits, Pull Requests, fusion vers `main`, définition de « term
 
 | Livrable | Où | Ticket |
 |---|---|---|
-| Cahier des charges | `docs/cahier-des-charges.md` | #1 |
+| Cahier des charges | [docs/cahier-des-charges.md](docs/cahier-des-charges.md) | #1 |
 | Diagrammes UML (sources PlantUML + PNG, commentés) | `docs/uml/` | #2 à #8 |
 | Contrat de l'API REST | `docs/api.md` + Swagger UI (`/swagger-ui.html`) | #6, #20 |
 | Rapport (15 à 20 pages, 6 parties) | dépôt sur la plateforme du cours | #40, #41, #42 |
