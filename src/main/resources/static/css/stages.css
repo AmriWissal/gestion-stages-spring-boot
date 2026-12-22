@@ -11,7 +11,7 @@ aside,.hero{background:#112847;color:white;padding:32px 24px}
 .brand{font-size:20px;font-weight:bold;display:flex;align-items:center;gap:14px;margin-bottom:52px}
 .brand b{background:#83ebcf;color:#102c49;border-radius:11px;padding:6px 10px}
 nav a{display:block;text-decoration:none;padding:12px 14px;border-radius:9px;color:#dae6fa;margin:5px 0}
-nav a:hover,nav a:focus-visible,nav a:first-child{background:#294465;color:white}
+nav a:hover,nav a:focus-visible,nav a[aria-current="page"]{background:#294465;color:white}
 main{padding:4vw;min-width:0;max-width:1360px;width:100%;margin:auto}
 header{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:30px;overflow-wrap:anywhere}
 .hero{border-radius:20px;padding:42px;background:repeating-radial-gradient(circle at 105% 120%,transparent 0 21px,#ffffff12 22px 23px),linear-gradient(120deg,#102845 35%,#116763)}
@@ -30,8 +30,39 @@ input.form-control{width:100%;border:1px solid #b5c2d1;border-radius:8px;padding
 .auth{display:grid;grid-template-columns:1fr 1fr;min-height:96vh;align-items:center;gap:6vw}
 .auth .hero{min-height:480px}
 .panel{padding:clamp(22px,4vw,56px)}
-.panel button{width:100%}
+.auth .panel button{width:100%}
 [role=alert]{color:#9d2439}
 [role=status]{color:#096554}
 @media(max-width:800px){.shell,.auth{display:block}.auth .hero{min-height:auto;margin-bottom:18px}.hero,aside{padding:22px}.brand{margin-bottom:16px}nav a{display:inline-block;padding:8px}main{padding:20px}header{margin:10px 0 20px}}
 @media(max-width:420px){h1{font-size:25px}.panel{padding:16px}}
+
+/* Espace étudiant de l’administration */
+.dossiers main{margin:0 auto;padding:clamp(18px,3vw,44px)}
+.dossiers main.edition{max-width:950px}
+.dossiers h1{font-size:clamp(25px,3vw,34px);letter-spacing:-.6px}
+.dossiers header{margin-bottom:20px}
+.dossiers header button{background:transparent;border:1px solid #b8cbd5;color:#16415a;padding:7px 14px}
+.dossiers .panel{box-shadow:0 6px 22px #172d4708}
+.dossiers label{font-weight:600;font-size:.94rem}
+.dossiers input.form-control{margin:6px 0 0;padding:10px 12px;min-width:0}
+.dossiers input:focus{border-color:#087269;box-shadow:0 0 0 3px #08726925}
+.dossiers [role=alert]{margin:5px 0 0;font-size:.93rem}
+.dossiers [role=status]{padding:12px;background:#dff6ec;border-radius:8px}
+.dossiers .panel a:not(.action),.chemin a{color:#09695f;text-underline-offset:3px}
+.chemin{display:flex;gap:10px;color:#52657c;margin-bottom:18px;font-size:.92rem}
+.grille{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.grille .large,.grille>p{grid-column:1/-1}
+.grille .large input{max-width:395px}
+.commandes{display:flex;justify-content:flex-end;align-items:center;gap:22px;padding-top:20px;border-top:1px solid #dae2ed}
+.recherche{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:16px;margin:6px 0 20px}
+.dossiers .recherche input.form-control{margin:0}
+.dossiers th{background:#eef4f8;color:#334e66;font-size:.9rem}
+.dossiers td,.dossiers th{padding:12px;white-space:nowrap}
+.dossiers tbody tr:hover td{background:#f2faf8}
+@media(max-width:700px){
+ .grille{grid-template-columns:1fr}
+ .grille .large input{max-width:none}
+ .recherche{grid-template-columns:auto 1fr}
+ .recherche input{grid-column:1/-1}
+ .commandes{flex-wrap:wrap;justify-content:space-between}
+}

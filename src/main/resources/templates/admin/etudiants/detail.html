@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"></head>
+<body>
+<div class="shell dossiers" th:with="sectionActive='etudiants'">
+  <div th:replace="~{layout :: menu}"></div>
+  <main>
+    <div th:replace="~{layout :: header}"></div>
+    <div th:replace="~{layout :: messages}"></div>
+    <div class="chemin"><a th:href="@{/admin}">Administration</a> / <a th:href="@{/admin/etudiants}">Étudiants</a></div>
+    <section class="panel p-3 p-md-4 text-break mb-4">
+<h1 th:text="|${fiche.prenom} ${fiche.nom}|"></h1>
+<dl>
+  <dt>Matricule</dt><dd th:text="${fiche.matricule}"></dd>
+  <dt>Adresse e-mail</dt><dd th:text="${fiche.email}"></dd>
+</dl>
+<a class="action" th:href="@{/admin/etudiants/{id}/modifier(id=${fiche.id})}">Modifier</a>
+<details class="mt-4 border-top pt-3">
+  <summary class="text-danger">Supprimer le dossier</summary>
+  <form method="post" th:action="@{/admin/etudiants/{id}/supprimer(id=${fiche.id})}">
+    <label class="d-block my-3">
+      <input type="checkbox" required name="confirmer" value="true">
+      Je confirme la suppression du dossier <strong th:text="${fiche.matricule}"></strong>.
+    </label>
+    <button class="bg-danger">Confirmer la suppression</button>
+    <a th:href="@{/admin/etudiants}">Annuler</a>
+  </form>
+</details>
+    </section>
+    <div th:replace="~{layout :: footer}"></div>
+  </main>
+</div>
+</body>
+</html>

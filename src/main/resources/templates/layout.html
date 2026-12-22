@@ -10,13 +10,13 @@
 <body>
 <aside th:fragment="menu"><div class="brand"><b>IIT</b> Portail des stages</div>
 <nav sec:authorize="hasRole('ADMIN')" aria-label="Administration">
-<a th:href="@{/admin}">Accueil · Administration</a>
-<a th:href="@{/admin} + '#admin0'">Étudiants</a>
+<a th:attr="aria-current=${sectionActive == null ? 'page' : null}" th:href="@{/admin}">Accueil · Administration</a>
+<a th:attr="aria-current=${sectionActive == 'etudiants' ? 'page' : null}" th:href="@{/admin/etudiants}">Étudiants</a>
 <a th:href="@{/admin} + '#admin1'">Enseignants</a>
 <a th:href="@{/admin} + '#admin2'">Entreprises</a>
 </nav>
 <nav sec:authorize="hasRole('ENSEIGNANT')" aria-label="Encadrement">
-<a th:href="@{/enseignant}">Accueil · Encadrement</a>
+<a aria-current="page" th:href="@{/enseignant}">Accueil · Encadrement</a>
 <a th:href="@{/enseignant} + '#enseignant0'">Mes stagiaires</a>
 <a th:href="@{/enseignant} + '#enseignant1'">Réunions</a>
 <a th:href="@{/enseignant} + '#enseignant2'">Étapes</a>
