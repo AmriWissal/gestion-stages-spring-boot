@@ -1,0 +1,37 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6fa;color:#162843;font:16px/1.55 "Segoe UI",Arial,sans-serif}
+a{color:inherit}
+h1,h2,p{margin:0 0 14px}
+h1{font-size:clamp(29px,4vw,46px);line-height:1.1;font-weight:700;letter-spacing:-1px}
+h2{font-size:21px;font-weight:650}
+p,footer{color:#52657c}
+small{font-size:12px;letter-spacing:1.6px;text-transform:uppercase;font-weight:bold;color:#087268}
+.shell{min-height:100vh;display:grid;grid-template-columns:265px 1fr}
+aside,.hero{background:#112847;color:white;padding:32px 24px}
+.brand{font-size:20px;font-weight:bold;display:flex;align-items:center;gap:14px;margin-bottom:52px}
+.brand b{background:#83ebcf;color:#102c49;border-radius:11px;padding:6px 10px}
+nav a{display:block;text-decoration:none;padding:12px 14px;border-radius:9px;color:#dae6fa;margin:5px 0}
+nav a:hover,nav a:focus-visible,nav a:first-child{background:#294465;color:white}
+main{padding:4vw;min-width:0;max-width:1360px;width:100%;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:30px;overflow-wrap:anywhere}
+.hero{border-radius:20px;padding:42px;background:repeating-radial-gradient(circle at 105% 120%,transparent 0 21px,#ffffff12 22px 23px),linear-gradient(120deg,#102845 35%,#116763)}
+.hero small{color:#93f2d5}
+.hero h1{margin:14px 0}
+.hero p{color:#deebf5;max-width:470px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr));gap:18px;margin:26px 0}
+article,.panel{padding:26px;background:white;border-radius:16px;border:1px solid #dae2ed}
+article:target{outline:3px solid #078274}
+article h2{margin-top:24px}
+article span{display:inline-block;background:#def8ef;color:#096554;padding:5px 12px;border-radius:18px;font-size:14px;font-weight:bold}
+footer{font-size:13px;padding-top:24px;border-top:1px solid #dbe3eb}
+button,.action{background:#09695f;color:white;border:0;border-radius:9px;padding:11px 18px;cursor:pointer;font:inherit;text-decoration:none;display:inline-block}
+button:hover,.action:hover{background:#074e48;color:white}
+input.form-control{width:100%;border:1px solid #b5c2d1;border-radius:8px;padding:12px;font:inherit;margin:6px 0 18px}
+.auth{display:grid;grid-template-columns:1fr 1fr;min-height:96vh;align-items:center;gap:6vw}
+.auth .hero{min-height:480px}
+.panel{padding:clamp(22px,4vw,56px)}
+.panel button{width:100%}
+[role=alert]{color:#9d2439}
+[role=status]{color:#096554}
+@media(max-width:800px){.shell,.auth{display:block}.auth .hero{min-height:auto;margin-bottom:18px}.hero,aside{padding:22px}.brand{margin-bottom:16px}nav a{display:inline-block;padding:8px}main{padding:20px}header{margin:10px 0 20px}}
+@media(max-width:420px){h1{font-size:25px}.panel{padding:16px}}
