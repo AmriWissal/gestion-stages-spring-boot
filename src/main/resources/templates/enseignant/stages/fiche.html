@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"></head>
+<body>
+<div class="shell dossiers" th:with="sectionActive='suivi'">
+  <div th:replace="~{layout :: menu}"></div>
+  <main class="text-break">
+    <div th:replace="~{layout :: header}"></div>
+    <div class="chemin"><a th:href="@{/enseignant}">Encadrement</a> /
+      <a th:href="@{/enseignant/stages}">Mes stagiaires</a></div>
+    <section class="panel p-4 mb-3" th:with="st=${fiche.stage}">
+      <small th:text="${fiche.statut}"></small>
+      <h1 th:text="${st.sujet}"></h1>
+      <p th:text="${fiche.description}"></p>
+      <div class="grille">
+        <div><h2 th:text="${st.etudiant}"></h2>
+          <p th:text="|${st.matricule} · ${fiche.email}|"></p>
+          <strong th:text="${st.entreprise}"></strong>
+          <p th:text="|Tuteur · ${fiche.tuteur}|"></p>
+        </div>
+        <div><h2>Avancement global</h2>
+          <div th:replace="~{enseignant/stages/blocs :: progression(${st.progression})}"></div>
+          <p class="mt-2" th:text="|${#temporals.format(fiche.debut,'dd/MM/yyyy')} – ${#temporals.format(fiche.fin,'dd/MM/yyyy')}|"></p>
+        </div>
+      </div>
+    </section>
+    <div th:replace="~{enseignant/stages/blocs :: journal('Étapes', ${fiche.etapes})}"></div>
+    <section class="panel p-4 mb-3">
+      <h2>Livrables et avancements</h2>
+      <p th:if="${fiche.livrables.isEmpty()}">Aucun livrable déposé.</p>
+      <div class="border-top py-3" th:each="l : ${fiche.livrables}">
+        <strong th:text="${l.titre}"></strong>
+        <span th:text="| · Déposé le ${#temporals.format(l.depot,'dd/MM/yyyy')}|"></span>
+        <a class="ms-2" th:if="${l.lienValide()}" th:href="${l.url}" target="_blank" rel="noopener noreferrer">Ouvrir le livrable</a>
+        <p th:if="${l.historique.isEmpty()}">Aucun avancement déclaré.</p>
+        <ul class="mt-2"><li th:each="av : ${l.historique}">
+          <strong th:text="|${#temporals.format(av.date,'dd/MM/yyyy')} · ${av.pourcentage} %|"></strong>
+          <span th:text="${av.commentaire}"></span>
+          <p th:if="${!#strings.isEmpty(av.difficultes)}" th:text="|Difficultés · ${av.difficultes}|"></p>
+        </li></ul>
+      </div>
+    </section>
+    <div th:replace="~{enseignant/stages/blocs :: journal('Réunions', ${fiche.reunions})}"></div>
+    <div th:replace="~{enseignant/stages/blocs :: journal('Observations et recommandations', ${fiche.observations})}"></div>
+    <a th:href="@{/enseignant/stages}">Retour à mes stagiaires</a>
+    <div th:replace="~{layout :: footer}"></div>
+  </main>
+</div>
+</body></html>
