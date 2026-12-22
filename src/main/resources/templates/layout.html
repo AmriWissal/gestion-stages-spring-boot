@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IIT · Gestion des stages</title>
+<link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+<link rel="stylesheet" th:href="@{/css/stages.css}">
+</head>
+<body>
+<aside th:fragment="menu"><div class="brand"><b>IIT</b> Portail des stages</div>
+<nav sec:authorize="hasRole('ADMIN')" aria-label="Administration">
+<a th:href="@{/admin}">Accueil · Administration</a>
+<a th:href="@{/admin} + '#admin0'">Étudiants</a>
+<a th:href="@{/admin} + '#admin1'">Enseignants</a>
+<a th:href="@{/admin} + '#admin2'">Entreprises</a>
+</nav>
+<nav sec:authorize="hasRole('ENSEIGNANT')" aria-label="Encadrement">
+<a th:href="@{/enseignant}">Accueil · Encadrement</a>
+<a th:href="@{/enseignant} + '#enseignant0'">Mes stagiaires</a>
+<a th:href="@{/enseignant} + '#enseignant1'">Réunions</a>
+<a th:href="@{/enseignant} + '#enseignant2'">Étapes</a>
+</nav></aside>
+<header th:fragment="header">
+<strong sec:authentication="name">Utilisateur</strong>
+<form method="post" th:action="@{/logout}"><button>Déconnexion</button></form>
+</header>
+<div th:fragment="messages" aria-live="polite">
+<p role="status" th:if="${success}" th:text="${success}"></p>
+<p role="alert" th:if="${error}" th:text="${error}"></p>
+</div>
+<footer th:fragment="footer">Institut International de Technologie · Sfax</footer>
+</body></html>
