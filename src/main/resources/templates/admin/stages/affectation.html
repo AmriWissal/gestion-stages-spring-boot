@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"></head>
+<body>
+<div class="shell dossiers" th:with="sectionActive='stages'">
+  <div th:replace="~{layout :: menu}"></div>
+  <main>
+    <div th:replace="~{layout :: header}"></div>
+    <div th:replace="~{layout :: messages}"></div>
+    <div class="chemin"><a th:href="@{/admin}">Administration</a> / <a th:href="@{/admin/stages}">Stages</a></div>
+    <section class="panel p-3 p-md-4 text-break mb-4">
+<h1>Encadrement du stage</h1>
+<h2 th:text="${stage.sujet}"></h2>
+<p th:text="|${stage.etudiant} · ${stage.entreprise}|"></p>
+<p>Encadrant actuel · <strong th:text="${stage.encadrant ?: 'En attente'}"></strong></p>
+<p th:if="${enseignants.isEmpty()}">Aucun enseignant disponible.</p>
+<form method="post" th:unless="${enseignants.isEmpty()}"
+ th:action="@{/admin/stages/{id}/affectation(id=${stage.id})}">
+<div><label for="enseignantId">Enseignant encadrant</label>
+<select class="form-select mt-2" id="enseignantId" name="enseignantId" required>
+<option value="">Sélectionner…</option>
+<option th:each="c : ${enseignants}" th:value="${c.id}" th:text="${c.libelle}"></option>
+</select></div><br><div class="commandes large"><a th:href="@{/admin/stages}">Annuler</a><button type="submit">Enregistrer</button></div>
+</form>
+</section>
+<div th:replace="~{layout :: footer}"></div>
+</main></div></body></html>
