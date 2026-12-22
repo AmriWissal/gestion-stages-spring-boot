@@ -1,0 +1,69 @@
+@startuml
+left to right direction
+class EtudiantController <<Controller>> {
+ + enregistrer(EtudiantForm) : String
+}
+class EtudiantForm <<form>> {
+ - matricule : String
+}
+class EtudiantDto <<response>> {
+ - nom : String
+}
+EtudiantController ..> EtudiantForm : reçoit
+EtudiantController ..> EtudiantDto : utilise
+class AdminEnseignantController <<Controller>> {
+ + enregistrer(EnseignantForm) : String
+}
+class EnseignantForm <<form>> {
+ - email : String
+}
+class EnseignantDto <<response>> {
+ - nom : String
+}
+AdminEnseignantController ..> EnseignantForm : reçoit
+AdminEnseignantController ..> EnseignantDto : utilise
+class EntrepriseController <<Controller>> {
+ + enregistrer(EntrepriseForm) : String
+}
+class EntrepriseForm <<form>> {
+ - raisonSociale : String
+}
+class EntrepriseDto <<response>> {
+ - raisonSociale : String
+}
+EntrepriseController ..> EntrepriseForm : reçoit
+EntrepriseController ..> EntrepriseDto : utilise
+class StageController <<Controller>> {
+ + affecter(AffectationForm) : String
+}
+class AffectationForm <<form>> {
+ - enseignantId : Long
+}
+class AffectationDto <<response>> {
+ - stageId : Long
+}
+StageController ..> AffectationForm : reçoit
+StageController ..> AffectationDto : utilise
+class EnseignantController <<Controller>> {
+ + validerEtape(ValidationEtapeForm) : String
+}
+class ValidationEtapeForm <<form>> {
+ - etapeId : Long
+}
+class StageDto <<response>> {
+ - sujet : String
+}
+EnseignantController ..> ValidationEtapeForm : reçoit
+EnseignantController ..> StageDto : utilise
+class EtudiantRestController <<RestController>> {
+ + declarerAvancement(AvancementRequest) : AvancementDto
+}
+class AvancementRequest <<request>> {
+ - pourcentage : int
+}
+class AvancementDto <<response>> {
+ - pourcentage : int
+}
+EtudiantRestController ..> AvancementRequest : reçoit
+EtudiantRestController ..> AvancementDto : utilise
+@enduml
