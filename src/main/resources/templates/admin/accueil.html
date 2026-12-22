@@ -2,6 +2,6 @@
 <html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{layout :: head}"></head>
 <body><div class="shell"><div th:replace="~{layout :: menu}"></div><main><div th:replace="~{layout :: header}"></div><div th:replace="~{layout :: messages}"></div><section class="hero"><small>Portail des stages</small><h1>Administration</h1><p>Organisez les stages et les affectations de votre promotion.</p></section><div class="cards"><article id="admin0"><span>01</span><h2>Étudiants</h2><p>Consulter les dossiers et mettre à jour les coordonnées.</p><a class="action" th:href="@{/admin/etudiants}">Gérer les étudiants</a></article>
-<article id="admin1"><span>02</span><h2>Enseignants</h2><p>Identifier les encadrants disponibles.</p><small>À venir</small></article>
-<article id="admin2"><span>03</span><h2>Entreprises</h2><p>Retrouver les organismes d’accueil.</p><small>À venir</small></article>
+<article id="admin1"><span>02</span><h2>Enseignants</h2><p>Identifier les encadrants disponibles.</p><a class="action" th:href="@{/admin/enseignants}">Gérer les enseignants</a></article>
+<article id="admin2"><span>03</span><h2>Entreprises</h2><p>Retrouver les organismes d’accueil.</p><a class="action" th:href="@{/admin/entreprises}">Gérer les entreprises</a></article>
 </div><div th:replace="~{layout :: footer}"></div></main></div></body></html>

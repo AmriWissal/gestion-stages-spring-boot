@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"></head>
+<body>
+<div class="shell dossiers" th:with="sectionActive='enseignants'">
+  <div th:replace="~{layout :: menu}"></div>
+  <main class="edition">
+    <div th:replace="~{layout :: header}"></div>
+    <div th:replace="~{layout :: messages}"></div>
+    <div class="chemin"><a th:href="@{/admin}">Administration</a> / <a th:href="@{/admin/enseignants}">Enseignants</a></div>
+    <section class="panel p-3 p-md-4 text-break mb-4">
+<h1 th:text="${id == null ? 'Nouvel enseignant' : 'Modifier le dossier'}"></h1>
+<p>Les champs marqués * sont obligatoires.</p>
+<form class="grille" th:object="${saisie}" method="post"
+      th:action="${id == null} ? @{/admin/enseignants} : @{/admin/enseignants/{ref}/modifier(ref=${id})}">
+  <p role="alert" th:each="message : ${#fields.globalErrors()}" th:text="${message}"></p>
+  <div>
+    <label for="nom">Nom *</label>
+    <input class="form-control" type="text" id="nom" required maxlength="254" th:field="*{nom}" aria-describedby="nom-erreur">
+    <p role="alert" id="nom-erreur" th:errors="*{nom}"></p>
+  </div>
+  <div>
+    <label for="prenom">Prénom *</label>
+    <input class="form-control" type="text" id="prenom" required maxlength="254" th:field="*{prenom}" aria-describedby="prenom-erreur">
+    <p role="alert" id="prenom-erreur" th:errors="*{prenom}"></p>
+  </div>
+  <div>
+    <label for="email">E-mail *</label>
+    <input class="form-control" type="email" id="email" required maxlength="254" th:field="*{email}" aria-describedby="email-erreur">
+    <p role="alert" id="email-erreur" th:errors="*{email}"></p>
+  </div>
+  <div>
+    <label for="telephone">Téléphone</label>
+    <input class="form-control" type="tel" id="telephone"  maxlength="254" th:field="*{telephone}" aria-describedby="telephone-erreur">
+    <p role="alert" id="telephone-erreur" th:errors="*{telephone}"></p>
+  </div>
+  <div>
+    <label for="grade">Grade</label>
+    <input class="form-control" type="text" id="grade"  maxlength="254" th:field="*{grade}" aria-describedby="grade-erreur">
+    <p role="alert" id="grade-erreur" th:errors="*{grade}"></p>
+  </div>
+  <div>
+    <label for="specialite">Spécialité</label>
+    <input class="form-control" type="text" id="specialite"  maxlength="254" th:field="*{specialite}" aria-describedby="specialite-erreur">
+    <p role="alert" id="specialite-erreur" th:errors="*{specialite}"></p>
+  </div>
+  <div>
+    <label for="departement">Département</label>
+    <input class="form-control" type="text" id="departement"  maxlength="254" th:field="*{departement}" aria-describedby="departement-erreur">
+    <p role="alert" id="departement-erreur" th:errors="*{departement}"></p>
+  </div>
+  <div th:if="${id == null}">
+    <label for="motDePasse">Mot de passe initial *</label>
+    <input class="form-control" type="password" id="motDePasse" required name="motDePasse" autocomplete="new-password" aria-describedby="motDePasse-erreur">
+    <p role="alert" id="motDePasse-erreur" th:errors="*{motDePasse}"></p>
+  </div>
+  <div class="large commandes">
+    <a th:href="@{/admin/enseignants}">Annuler</a>
+    <button type="submit" th:text="${id == null ? 'Créer le dossier' : 'Enregistrer les modifications'}">Enregistrer</button>
+  </div>
+</form>
+    </section>
+    <div th:replace="~{layout :: footer}"></div>
+  </main>
+</div>
+</body>
+</html>

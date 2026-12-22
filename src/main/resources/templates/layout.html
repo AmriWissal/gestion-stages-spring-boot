@@ -12,8 +12,8 @@
 <nav sec:authorize="hasRole('ADMIN')" aria-label="Administration">
 <a th:attr="aria-current=${sectionActive == null ? 'page' : null}" th:href="@{/admin}">Accueil · Administration</a>
 <a th:attr="aria-current=${sectionActive == 'etudiants' ? 'page' : null}" th:href="@{/admin/etudiants}">Étudiants</a>
-<a th:href="@{/admin} + '#admin1'">Enseignants</a>
-<a th:href="@{/admin} + '#admin2'">Entreprises</a>
+<a th:attr="aria-current=${sectionActive == 'enseignants' ? 'page' : null}" th:href="@{/admin/enseignants}">Enseignants</a>
+<a th:attr="aria-current=${sectionActive == 'entreprises' ? 'page' : null}" th:href="@{/admin/entreprises}">Entreprises</a>
 </nav>
 <nav sec:authorize="hasRole('ENSEIGNANT')" aria-label="Encadrement">
 <a aria-current="page" th:href="@{/enseignant}">Accueil · Encadrement</a>
