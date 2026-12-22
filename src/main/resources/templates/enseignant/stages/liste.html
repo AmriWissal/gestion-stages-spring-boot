@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"></head>
+<body>
+<div class="shell dossiers" th:with="sectionActive='suivi'">
+  <div th:replace="~{layout :: menu}"></div>
+  <main class="text-break">
+    <div th:replace="~{layout :: header}"></div>
+    <div class="chemin"><a th:href="@{/enseignant}">Encadrement</a> /
+      <a th:href="@{/enseignant/stages}">Mes stagiaires</a></div>
+    <section class="panel p-4">
+      <small>Espace enseignant</small>
+      <h1>Mes stagiaires</h1>
+      <p th:if="${stages.isEmpty()}">Aucun stage ne vous est affecté pour le moment.</p>
+      <div class="table-responsive" th:unless="${stages.isEmpty()}">
+        <table class="table align-middle">
+          <thead><tr><th>Étudiant</th><th>Stage et entreprise</th><th>Avancement</th><th>Suivi</th></tr></thead>
+          <tbody><tr th:each="st : ${stages}">
+            <td><strong th:text="${st.etudiant}"></strong><br><span th:text="${st.matricule}"></span></td>
+            <td style="white-space:normal;min-width:14rem"><span th:text="${st.sujet}"></span><br>
+              <span class="text-secondary" th:text="${st.entreprise}"></span></td>
+            <td><div th:replace="~{enseignant/stages/blocs :: progression(${st.progression})}"></div></td>
+            <td><a th:href="@{/enseignant/stages/{id}(id=${st.id})}"
+                   th:attr="aria-label=|Voir la fiche de ${st.etudiant}|">Voir la fiche</a></td>
+          </tr></tbody>
+        </table>
+      </div>
+    </section>
+    <div th:replace="~{layout :: footer}"></div>
+  </main>
+</div>
+</body></html>
