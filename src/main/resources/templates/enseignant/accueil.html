@@ -1,7 +1,21 @@
 <!doctype html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{layout :: head}"></head>
-<body><div class="shell"><div th:replace="~{layout :: menu}"></div><main><div th:replace="~{layout :: header}"></div><div th:replace="~{layout :: messages}"></div><section class="hero"><small>Portail des stages</small><h1>Encadrement</h1><p>Retrouvez les étapes du suivi de vos stagiaires.</p></section><div class="cards"><article id="enseignant0"><span>01</span><h2>Mes stagiaires</h2><p>Consulter les fiches des étudiants affectés.</p><a class="action" th:href="@{/enseignant/stages}">Voir mes stagiaires</a></article>
+<body><div class="shell"><div th:replace="~{layout :: menu}"></div><main><div th:replace="~{layout :: header}"></div><div th:replace="~{layout :: messages}"></div><section class="hero"><small>Portail des stages</small><h1>Encadrement</h1><p>Retrouvez les étapes du suivi de vos stagiaires.</p></section>
+<section class="panel mt-4 p-4">
+  <h2>Prochaines réunions</h2>
+  <p th:if="${prochaines == null}">Agenda indisponible.</p>
+  <p th:if="${prochaines != null and prochaines.isEmpty()}">Aucune réunion à venir.</p>
+  <div th:each="rdv : ${prochaines}" class="d-flex flex-wrap align-items-center gap-3 border-top py-3">
+    <strong th:text="${#temporals.format(rdv.dateHeure, 'dd/MM/yyyy · HH:mm')}"></strong>
+    <div class="flex-grow-1 text-break">
+      <strong th:text="${rdv.objet}"></strong>
+      <p class="mb-0" th:text="${rdv.etudiant}"></p>
+    </div>
+    <a class="action" th:href="@{/enseignant/reunions/{id}(id=${rdv.stageId})}">Voir les réunions</a>
+  </div>
+</section>
+<div class="cards"><article id="enseignant0"><span>01</span><h2>Mes stagiaires</h2><p>Consulter les fiches des étudiants affectés.</p><a class="action" th:href="@{/enseignant/stages}">Voir mes stagiaires</a></article>
 <article id="enseignant1"><span>02</span><h2>Réunions</h2><p>Planifier les prochains points de suivi.</p><a class="action" th:href="@{/enseignant/reunions}">Gérer les réunions</a></article>
 <article id="enseignant2"><span>03</span><h2>Étapes</h2><p>Examiner les livrables et valider la progression.</p><small>À venir</small></article>
 </div><div th:replace="~{layout :: footer}"></div></main></div></body></html>
