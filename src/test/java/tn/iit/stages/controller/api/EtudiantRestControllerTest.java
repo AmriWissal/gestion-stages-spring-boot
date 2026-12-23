@@ -41,7 +41,9 @@ import tn.iit.stages.model.enums.StatutReunion;
 import tn.iit.stages.model.enums.StatutStage;
 import tn.iit.stages.model.enums.TypeObservation;
 import tn.iit.stages.security.SecurityConfig;
+import tn.iit.stages.service.AvancementService;
 import tn.iit.stages.service.EtudiantService;
+import tn.iit.stages.service.LivrableService;
 import tn.iit.stages.service.StageService;
 
 @WebMvcTest
@@ -63,6 +65,12 @@ class EtudiantRestControllerTest {
 
     @MockitoBean
     private StageService stageService;
+
+    @MockitoBean
+    private AvancementService avancementService;
+
+    @MockitoBean
+    private LivrableService livrableService;
 
     private EtudiantProfilResponse profilExemple() {
         return new EtudiantProfilResponse(
