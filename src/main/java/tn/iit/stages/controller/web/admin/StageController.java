@@ -36,11 +36,49 @@ public class StageController {
             @NotNull @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate debut,
             @NotNull @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate fin) {}
 
+    private static final int TAILLE = 10;
+
+    public record Filtres(String statut, String entreprise, String encadrant, Integer page) {
+        public Filtres {
+            statut = statut == null ? "" : statut;
+            entreprise = entreprise == null ? "" : entreprise;
+            encadrant = encadrant == null ? "" : encadrant;
+            page = page == null ? 1 : Math.max(1, page);
+        }
+
+        boolean accepte(Ligne s) {
+            return (statut.isEmpty() || statut.equals(s.statut()))
+                && (entreprise.isEmpty() || entreprise.equals(s.entreprise()))
+                && (encadrant.isEmpty() || encadrant.equals(s.encadrant()));
+        }
+    }
+
     @GetMapping
-    public String liste(Model model) {
+    public String liste(@ModelAttribute("f") Filtres f, Model model) {
         if (service.isEmpty()) return "admin/stages/indisponible";
-        model.addAttribute("stages", dossiers().stages());
+        var toutes = dossiers().stages();
+        var lignes = toutes.stream().filter(f::accepte)
+                .sorted(java.util.Comparator.comparingLong(Ligne::id)).toList();
+        int pages = Math.max(1, (int) Math.ceil(lignes.size() / (double) TAILLE));
+        int page = Math.min(f.page(), pages);
+        model.addAttribute("stages", lignes.stream().skip((page - 1L) * TAILLE).limit(TAILLE).toList());
+        model.addAttribute("total", lignes.size());
+        model.addAttribute("page", page);
+        model.addAttribute("pages", pages);
+        model.addAttribute("societes", toutes.stream().map(Ligne::entreprise)
+                .filter(v -> v != null && !v.isBlank()).distinct().sorted().toList());
+        model.addAttribute("profs", toutes.stream().map(Ligne::encadrant)
+                .filter(v -> v != null && !v.isBlank()).distinct().sorted().toList());
         return "admin/stages/liste";
+    }
+
+    @GetMapping("/{id}")
+    public String detail(@PathVariable("id") long id, @ModelAttribute("f") Filtres f, Model model) {
+        if (service.isEmpty()) return "admin/stages/indisponible";
+        var stage = dossiers().stages().stream().filter(s -> s.id() == id).findFirst()
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        model.addAttribute("stage", stage);
+        return "admin/stages/detail";
     }
 
     @GetMapping("/nouveau")
