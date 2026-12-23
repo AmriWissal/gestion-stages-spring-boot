@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"></head>
+<body>
+<main class="container py-5">
+    <section class="panel mx-auto text-center" style="max-width: 640px;">
+        <div class="brand justify-content-center mb-4"><b>IIT</b> Portail des stages</div>
+        <p class="display-4 fw-bold mb-2" th:text="${status ?: 500}">500</p>
+        <h1 class="h3 mb-3" th:text="${title ?: 'Erreur interne'}">Erreur interne</h1>
+        <p class="mb-4" th:text="${message ?: 'Une erreur interne est survenue. Veuillez réessayer ultérieurement.'}">
+            Une erreur interne est survenue. Veuillez réessayer ultérieurement.
+        </p>
+        <p class="small text-muted mb-4" th:if="${path != null and !path.isBlank()}" th:text="${path}"></p>
+        <a class="action" th:href="@{/}">Retour à l'accueil</a>
+    </section>
+</main>
+<div th:replace="~{layout :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"></head>
+<body>
+<main class="container py-5">
+    <section class="panel mx-auto text-center" style="max-width: 640px;">
+        <div class="brand justify-content-center mb-4"><b>IIT</b> Portail des stages</div>
+        <p class="display-4 fw-bold mb-2" th:text="${status ?: 404}">404</p>
+        <h1 class="h3 mb-3" th:text="${title ?: 'Page introuvable'}">Page introuvable</h1>
+        <p class="mb-4" th:text="${message ?: 'La page demandée n''existe pas ou a été déplacée.'}">
+            La page demandée n'existe pas ou a été déplacée.
+        </p>
+        <p class="small text-muted mb-4" th:if="${path != null and !path.isBlank()}" th:text="${path}"></p>
+        <a class="action" th:href="@{/}">Retour à l'accueil</a>
+    </section>
+</main>
+<div th:replace="~{layout :: footer}"></div>
+</body>
+</html>
