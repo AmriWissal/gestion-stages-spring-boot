@@ -6,7 +6,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.time.LocalDateTime;
-import java.util.Locale;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -78,7 +77,7 @@ public abstract class Utilisateur {
     }
 
     public void setEmail(String email) {
-        this.email = email == null ? null : email.strip().toLowerCase(Locale.ROOT);
+        this.email = Emails.normaliser(email);
     }
 
     public String getNomComplet() {

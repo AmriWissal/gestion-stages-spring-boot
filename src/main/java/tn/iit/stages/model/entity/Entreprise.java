@@ -4,7 +4,6 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
-import java.util.Locale;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
@@ -59,6 +58,6 @@ public class Entreprise {
     private String tuteurEmail;
 
     public void setEmailContact(String emailContact) {
-        this.emailContact = emailContact == null ? null : emailContact.strip().toLowerCase(Locale.ROOT);
+        this.emailContact = Emails.normaliser(emailContact);
     }
 }
