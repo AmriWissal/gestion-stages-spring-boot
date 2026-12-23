@@ -1,0 +1,9 @@
+# Configuration commune à tous les profils
+spring:
+  application:
+    name: gestion-stages
+  profiles:
+    default: dev
+  jpa:
+    # Les vues ne reçoivent que des DTO : pas de session ouverte pendant le rendu
+    open-in-view: false
