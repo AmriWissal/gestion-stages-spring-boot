@@ -104,10 +104,16 @@
             </div>
         </section>
 
-        <!-- Navigation par onglets (prête pour #32 livrables/avancements et #48 demande de réunion) -->
-        <ul class="nav nav-pills gap-2 mb-3" role="tablist" aria-label="Sections du suivi de stage">
+        <!-- Navigation par onglets (prête pour #48 demande de réunion) -->
+        <ul class="nav nav-pills flex-wrap gap-2 mb-3" role="tablist" aria-label="Sections du suivi de stage">
             <li class="nav-item" role="presentation">
                 <a class="nav-link active" href="#section-etapes">Étapes</a>
+            </li>
+            <li class="nav-item" role="presentation">
+                <a class="nav-link" href="#section-livrables">Livrables</a>
+            </li>
+            <li class="nav-item" role="presentation">
+                <a class="nav-link" href="#section-avancement">Avancement</a>
             </li>
             <li class="nav-item" role="presentation">
                 <a class="nav-link" href="#section-reunions">Réunions</a>
@@ -126,7 +132,101 @@
             <div id="etapes-body"></div>
         </section>
 
-        <!-- Section 3 : Réunions de suivi -->
+        <!-- Section 3 : Livrables (CRUD CSR #32) -->
+        <section id="section-livrables" class="section-card mb-4" aria-labelledby="heading-livrables">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h2 id="heading-livrables" class="section-title">Mes livrables</h2>
+                <span id="livrables-count" class="badge badge-statut badge-navy">0 livrable</span>
+            </div>
+
+            <div class="form-panel mb-4">
+                <h3 id="livrable-form-title" class="h6 fw-bold mb-3">Déposer un livrable</h3>
+                <form id="livrable-form" novalidate>
+                    <div class="alert alert-danger d-none form-general-alert" role="alert"></div>
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label for="livrable-titre" class="form-label fw-semibold">Titre <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="livrable-titre" name="titre" maxlength="255"
+                                   placeholder="Ex. Rapport intermédiaire">
+                            <div class="invalid-feedback"></div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="livrable-url" class="form-label fw-semibold">Lien URL (http/https) <span class="text-danger">*</span></label>
+                            <input type="url" class="form-control" id="livrable-url" name="url" maxlength="2048"
+                                   placeholder="https://drive.google.com/file/d/...">
+                            <div class="invalid-feedback"></div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="livrable-etapeId" class="form-label fw-semibold">Étape associée (facultatif)</label>
+                            <select class="form-select" id="livrable-etapeId" name="etapeId">
+                                <option value="">Aucune étape spécifique</option>
+                            </select>
+                            <div class="invalid-feedback"></div>
+                        </div>
+                        <div class="col-12">
+                            <label for="livrable-description" class="form-label fw-semibold">Description (facultatif)</label>
+                            <textarea class="form-control" id="livrable-description" name="description" rows="2"
+                                      maxlength="4000" placeholder="Précisions sur le contenu du livrable…"></textarea>
+                            <div class="invalid-feedback"></div>
+                        </div>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 mt-3">
+                        <button id="livrable-submit-btn" type="submit" class="btn btn-iit">Déposer le livrable</button>
+                        <button id="livrable-cancel-btn" type="button" class="btn btn-outline-secondary d-none">Annuler</button>
+                    </div>
+                </form>
+            </div>
+
+            <div id="livrables-body"></div>
+        </section>
+
+        <!-- Section 4 : Déclaration d'avancement sur un livrable (#32) -->
+        <section id="section-avancement" class="section-card mb-4" aria-labelledby="heading-avancement">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h2 id="heading-avancement" class="section-title">Déclarer un avancement</h2>
+            </div>
+
+            <div id="avancement-no-livrable" class="empty-state d-none">
+                Déposez d'abord au moins un livrable dans la section « Mes livrables » pour déclarer votre avancement.
+            </div>
+
+            <div id="avancement-form-wrapper" class="form-panel">
+                <form id="avancement-form" novalidate>
+                    <div class="alert alert-danger d-none form-general-alert" role="alert"></div>
+                    <div class="row g-3">
+                        <div class="col-12 col-md-8">
+                            <label for="avancement-livrableId" class="form-label fw-semibold">Livrable concerné <span class="text-danger">*</span></label>
+                            <select class="form-select" id="avancement-livrableId" name="livrableId"></select>
+                            <div class="invalid-feedback"></div>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label for="avancement-pourcentage" class="form-label fw-semibold">Pourcentage (0 à 100) <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="avancement-pourcentage" name="pourcentage"
+                                   min="0" max="100" step="1" placeholder="Ex. 60">
+                            <div id="avancement-pourcentage-hint" class="form-text"></div>
+                            <div class="invalid-feedback"></div>
+                        </div>
+                        <div class="col-12">
+                            <label for="avancement-commentaire" class="form-label fw-semibold">Travaux réalisés / commentaire <span class="text-danger">*</span></label>
+                            <textarea class="form-control" id="avancement-commentaire" name="commentaire" rows="3"
+                                      maxlength="4000" placeholder="Décrivez ce que vous avez réalisé…"></textarea>
+                            <div class="invalid-feedback"></div>
+                        </div>
+                        <div class="col-12">
+                            <label for="avancement-difficultes" class="form-label fw-semibold">Difficultés rencontrées (facultatif)</label>
+                            <textarea class="form-control" id="avancement-difficultes" name="difficultes" rows="2"
+                                      maxlength="4000" placeholder="Blocages éventuels, questions pour l'encadrant…"></textarea>
+                            <div class="invalid-feedback"></div>
+                        </div>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 mt-3">
+                        <button id="avancement-submit-btn" type="submit" class="btn btn-iit">Enregistrer l'avancement</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Section 5 : Réunions de suivi -->
         <section id="section-reunions" class="section-card mb-4" aria-labelledby="heading-reunions">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                 <h2 id="heading-reunions" class="section-title">Réunions de suivi</h2>
@@ -135,7 +235,7 @@
             <div id="reunions-body"></div>
         </section>
 
-        <!-- Section 4 : Observations et recommandations -->
+        <!-- Section 6 : Observations et recommandations -->
         <section id="section-observations" class="section-card mb-4" aria-labelledby="heading-observations">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                 <h2 id="heading-observations" class="section-title">Observations &amp; recommandations</h2>
@@ -146,10 +246,37 @@
     </div>
 </main>
 
+<!-- Modale Bootstrap 5 de confirmation de suppression -->
+<div class="modal fade" id="delete-livrable-modal" tabindex="-1" aria-labelledby="delete-livrable-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4">
+            <div class="modal-header">
+                <h2 class="modal-title h5 mb-0" id="delete-livrable-title">Supprimer ce livrable ?</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-2">Vous êtes sur le point de supprimer définitivement le livrable :</p>
+                <p id="delete-livrable-name" class="fw-bold mb-2"></p>
+                <p class="small text-muted mb-0">Son historique d'avancement sera également supprimé.</p>
+                <div id="delete-livrable-error" class="alert alert-danger mt-3 mb-0 d-none" role="alert"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button type="button" id="confirm-delete-livrable-btn" class="btn btn-danger">Supprimer</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Conteneur de notifications toast -->
+<div id="toast-container" class="toast-container position-fixed bottom-0 end-0 p-3 etudiant-toast-container"
+     aria-live="polite" aria-atomic="true"></div>
+
 <footer class="etudiant-footer">
     Institut International de Technologie · Sfax — Espace Étudiant
 </footer>
 
+<script src="/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
 <script type="module" src="/etudiant/app.js"></script>
 </body>
 </html>

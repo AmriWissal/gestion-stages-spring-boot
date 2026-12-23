@@ -54,6 +54,7 @@ class EtudiantStaticPageTest {
                 .andExpect(content().string(not(matchesPattern("(?s).*\\s(xmlns:)?th:[a-zA-Z-]+\\s*=.*"))));
 
         mvc.perform(get("/etudiant/api.js")).andExpect(status().isOk());
+        mvc.perform(get("/etudiant/forms.js")).andExpect(status().isOk());
         mvc.perform(get("/etudiant/app.js")).andExpect(status().isOk());
         mvc.perform(get("/etudiant/styles.css")).andExpect(status().isOk());
     }

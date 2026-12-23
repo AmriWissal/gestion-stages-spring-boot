@@ -182,12 +182,65 @@
 }
 
 .reunion-card,
-.observation-card {
+.observation-card,
+.livrable-card {
     border: 1px solid #e2e8f0;
     border-radius: 12px;
     padding: 16px;
     background: #fcfdff;
     overflow-wrap: anywhere;
+}
+
+.livrable-card.is-editing {
+    border-color: #09695f;
+    box-shadow: 0 0 0 3px #09695f22;
+}
+
+.form-panel {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 18px;
+}
+
+.avancement-history {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+}
+
+.avancement-history-item {
+    border-left: 3px solid #09695f;
+    background: #ffffff;
+    border-radius: 0 8px 8px 0;
+    padding: 8px 12px;
+    font-size: 0.9rem;
+}
+
+.etudiant-toast-container {
+    z-index: 1090;
+}
+
+.btn-iit {
+    background: #09695f;
+    border-color: #09695f;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.btn-iit:hover,
+.btn-iit:focus-visible {
+    background: #074e48;
+    border-color: #074e48;
+    color: #ffffff;
+}
+
+.btn-iit:disabled {
+    background: #5c968f;
+    border-color: #5c968f;
+    color: #ffffff;
 }
 
 .observation-card.is-recommandation {
