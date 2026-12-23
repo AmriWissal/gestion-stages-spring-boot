@@ -3,6 +3,7 @@ package tn.iit.stages.mapper;
 import org.springframework.stereotype.Component;
 import tn.iit.stages.dto.form.EtudiantForm;
 import tn.iit.stages.dto.response.EtudiantDTO;
+import tn.iit.stages.dto.response.EtudiantProfilResponse;
 import tn.iit.stages.model.entity.Etudiant;
 
 /** Conversions entre l'entité Etudiant, son formulaire et son DTO. */
@@ -19,6 +20,19 @@ public class EtudiantMapper {
             etudiant.getTelephone(),
             etudiant.getNiveau(),
             etudiant.getFiliere());
+    }
+
+    public EtudiantProfilResponse versProfilResponse(Etudiant etudiant) {
+        return new EtudiantProfilResponse(
+            etudiant.getId(),
+            etudiant.getMatricule(),
+            etudiant.getNom(),
+            etudiant.getPrenom(),
+            etudiant.getEmail(),
+            etudiant.getFiliere(),
+            etudiant.getNiveau(),
+            etudiant.getTelephone(),
+            etudiant.getRole());
     }
 
     /** Recopie le formulaire, sauf le mot de passe, géré par le service. */
