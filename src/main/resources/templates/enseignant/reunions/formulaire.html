@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"></head>
+<body>
+<div class="shell dossiers" th:with="sectionActive='reunions'">
+  <div th:replace="~{layout :: menu}"></div>
+  <main class="text-break">
+    <div th:replace="~{layout :: header}"></div>
+    <div class="chemin"><a th:href="@{/enseignant}">Encadrement</a> /
+      <a th:href="@{/enseignant/reunions}">Réunions</a></div>
+    <div th:replace="~{layout :: messages}"></div>
+<section class="panel p-4">
+  <small th:text="${stage.etudiant}"></small>
+  <h1 th:text="${modification ? 'Modifier la réunion' : 'Planifier une réunion'}"></h1>
+  <p th:text="${stage.sujet}"></p>
+  <form method="post" class="grille" th:action="@{${destination}}" th:object="${formulaire}">
+    <p role="alert" th:each="erreur : ${#fields.allErrors()}" th:text="${erreur}"></p>
+    <label class="large">Objet<input style="max-width:none" class="form-control" th:field="*{objet}" maxlength="255" required></label>
+    <label>Date et heure (Tunis)<input class="form-control" type="datetime-local" th:field="*{dateHeure}" required></label>
+    <label>Durée en minutes<input class="form-control" type="number" min="1" max="1440" th:field="*{dureeMinutes}" required></label>
+    <p class="mb-0">Renseignez le lieu, le lien de visioconférence ou les deux.</p>
+    <label>Lieu<input class="form-control" th:field="*{lieu}" maxlength="255" placeholder="Salle B12"></label>
+    <label>Lien de visioconférence<input class="form-control" type="url" th:field="*{lienVisio}" maxlength="2048" placeholder="https://…"></label>
+    <label class="large">Ordre du jour<textarea rows="4" class="form-control mt-2" th:field="*{ordreDuJour}" maxlength="4000"></textarea></label>
+    <div class="large commandes">
+      <a th:href="@{/enseignant/reunions/{sid}(sid=${stage.id})}">Annuler</a>
+      <button type="submit" th:text="${modification ? 'Enregistrer les modifications' : 'Planifier'}"></button>
+    </div>
+  </form>
+</section>
+<div th:replace="~{layout :: footer}"></div>
+</main></div></body></html>

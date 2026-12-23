@@ -19,7 +19,7 @@
 <nav sec:authorize="hasRole('ENSEIGNANT')" aria-label="Encadrement">
 <a th:attr="aria-current=${sectionActive == null ? 'page' : null}" th:href="@{/enseignant}">Accueil · Encadrement</a>
 <a th:attr="aria-current=${sectionActive == 'suivi' ? 'page' : null}" th:href="@{/enseignant/stages}">Mes stagiaires</a>
-<a th:href="@{/enseignant} + '#enseignant1'">Réunions</a>
+<a th:attr="aria-current=${sectionActive == 'reunions' ? 'page' : null}" th:href="@{/enseignant/reunions}">Réunions</a>
 <a th:href="@{/enseignant} + '#enseignant2'">Étapes</a>
 </nav></aside>
 <header th:fragment="header">
