@@ -15,8 +15,11 @@ public class EncadrementController {
 
     private final Optional<SuiviPedagogiqueVue> pedagogie;
 
+    private final Optional<DemandesReunionVue> demandes;
+
     public EncadrementController(Optional<EncadrementVue> service,
-            Optional<SuiviPedagogiqueVue> pedagogie) {
+            Optional<SuiviPedagogiqueVue> pedagogie, Optional<DemandesReunionVue> demandes) {
+        this.demandes = demandes;
         this.pedagogie = pedagogie;
         this.service = service;
     }
@@ -50,6 +53,8 @@ public class EncadrementController {
                 .filter(f -> f.stage().id() == id && login.equals(f.stage().encadrant()))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         model.addAttribute("fiche", fiche);
+        demandes.ifPresent(d -> model.addAttribute("demandes", d.enAttente(login).stream()
+                .filter(r -> r.stageId() == id && login.equals(r.encadrant())).toList()));
         pedagogie.ifPresent(p -> model.addAttribute("etapesSuivi", p.etapes(id, login)));
         return "enseignant/stages/fiche";
     }
