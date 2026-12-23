@@ -1,0 +1,47 @@
+# Lance l'application et sa base : docker compose up --build
+name: gestion-stages
+
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: gestion_stages
+      MYSQL_USER: ${DB_USERNAME:-stages}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-stages}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-stages-root}
+      TZ: Africa/Tunis
+    volumes:
+      - donnees-mysql:/var/lib/mysql
+    networks:
+      - interne
+    healthcheck:
+      # Les doubles $$ laissent le conteneur lire ses propres variables
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # Le profil dev utilise MySQL et crée les données de démonstration
+      SPRING_PROFILES_ACTIVE: dev
+      DB_URL: jdbc:mysql://db:3306/gestion_stages
+      DB_USERNAME: ${DB_USERNAME:-stages}
+      DB_PASSWORD: ${DB_PASSWORD:-stages}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-Demo2026!}
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    networks:
+      - interne
+
+networks:
+  interne:
+
+volumes:
+  # Conserve les données entre deux démarrages
+  donnees-mysql:
