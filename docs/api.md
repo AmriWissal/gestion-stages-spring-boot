@@ -38,11 +38,14 @@ Documentation de référence pour l'API REST consommée par le front JavaScript 
 | `GET` | `/api/etudiant/stage/etapes` | `ETUDIANT` | Lister les étapes du stage (triées par `ordre` croissant) | #27 |
 | `GET` | `/api/etudiant/stage/reunions` | `ETUDIANT` | Lister les réunions et demandes de réunion (ordre chronologique) | #27 |
 | `GET` | `/api/etudiant/stage/observations` | `ETUDIANT` | Lister les observations et recommandations (plus récentes d'abord) | #27 |
-| `POST` | `/api/etudiant/stage/avancements` *(prévu)* | `ETUDIANT` | Déclarer un avancement sur un livrable | #30 |
-| `POST` | `/api/etudiant/stage/livrables` *(prévu)* | `ETUDIANT` | Déposer un livrable | #30 |
+| `GET` | `/api/etudiant/livrables` | `ETUDIANT` | Lister les livrables et leur historique d'avancement | #30 |
+| `POST` | `/api/etudiant/livrables` | `ETUDIANT` | Déposer un livrable (`201 Created`, en-tête `Location`) | #30 |
+| `PUT` | `/api/etudiant/livrables/{id}` | `ETUDIANT` | Modifier un livrable de l'étudiant connecté (`200 OK`) | #30 |
+| `DELETE` | `/api/etudiant/livrables/{id}` | `ETUDIANT` | Supprimer un livrable de l'étudiant connecté (`204 No Content`) | #30 |
+| `POST` | `/api/etudiant/livrables/{livrableId}/avancements` | `ETUDIANT` | Déclarer un avancement sur un livrable (`201 Created`, en-tête `Location`) | #30 |
 | `POST` | `/api/etudiant/stage/reunions` *(prévu)* | `ETUDIANT` | Demander une réunion à l'encadrant | #48 |
 
-> **Alignement Sprint 3 (#30 / #48)** : les routes d'écriture pourront suivre le même préfixe `/api/etudiant/stage/...` pour rester cohérentes avec les routes de lecture de #27.
+> **Note de conception** : chaque `Avancement` étant rattaché à un `Livrable` dans le modèle domaine (#12/#29), la déclaration d'avancement est exposée sous `/api/etudiant/livrables/{livrableId}/avancements` et l'historique est inclus directement dans chaque `LivrableDTO` retourné par `GET /api/etudiant/livrables`. `AvancementService.declarerEtape` pourra être exposé si nécessaire pour le front CSR (#32).
 
 ## Détail des endpoints
 
@@ -202,6 +205,128 @@ Retourne la liste des observations et recommandations de l'encadrant, triées de
 ```
 
 **Erreurs possibles (`application/problem+json`) :** `401`, `403`, `404`.
+
+---
+
+### `GET /api/etudiant/livrables`
+
+Retourne les livrables déposés sur le stage de l'étudiant connecté, chacun incluant son historique d'avancement (`[]` si aucun livrable).
+
+- **Méthode service appelée** : `StageService.consulterPourEtudiant(principal.getName()).livrables()`
+- **DTO de réponse** : `List<LivrableDTO>`
+
+**Réponse `200 OK` (`application/json`) :**
+
+```json
+[
+  {
+    "id": 3,
+    "titre": "Rapport intermédiaire",
+    "url": "https://drive.google.com/file/d/exemple/view",
+    "description": "Version 1 incluant la conception UML.",
+    "dateDepot": "2027-03-12T10:00:00",
+    "etapeId": 10,
+    "pourcentageCourant": 60,
+    "avancements": [
+      {
+        "id": 15,
+        "pourcentage": 60,
+        "commentaire": "Implémentation de l'API REST et des tests MockMvc.",
+        "difficultes": null,
+        "dateDeclaration": "2027-03-18T11:15:00"
+      }
+    ]
+  }
+]
+```
+
+**Erreurs possibles (`application/problem+json`) :** `401`, `403`, `404` (aucun stage associé).
+
+---
+
+### `POST /api/etudiant/livrables`
+
+Dépose un livrable sur le stage en cours de l'étudiant connecté. En-tête CSRF `X-XSRF-TOKEN` obligatoire.
+
+- **Méthode service appelée** : `LivrableService.ajouter(request, principal.getName())`
+- **DTO d'entrée** : `LivrableRequest` (`titre` obligatoire ≤ 255 car., `url` obligatoire ≤ 2048 car. commençant par `http://` ou `https://` — `javascript:` refusé, `description` facultative ≤ 4000 car., `etapeId` facultatif appartenant au même stage).
+- **DTO de réponse** : `LivrableDTO`
+- **En-tête de réponse** : `Location: /api/etudiant/livrables/{id}`
+
+**Corps de requête :**
+
+```json
+{
+  "titre": "Rapport intermédiaire",
+  "url": "https://drive.google.com/file/d/exemple/view",
+  "description": "Version 1 incluant la conception UML.",
+  "etapeId": 10
+}
+```
+
+**Réponse `201 Created` (`application/json`) :** objet `LivrableDTO` créé.
+
+**Erreurs possibles (`application/problem+json`) :** `400` (validation / URL invalide / aucun stage en cours), `401`, `403` (rôle ou CSRF), `404` (étape absente du stage).
+
+---
+
+### `PUT /api/etudiant/livrables/{id}`
+
+Met à jour un livrable appartenant au stage en cours de l'étudiant connecté. En-tête CSRF `X-XSRF-TOKEN` obligatoire.
+
+- **Méthode service appelée** : `LivrableService.modifier(id, request, principal.getName())`
+- **DTO d'entrée / réponse** : `LivrableRequest` → `LivrableDTO`
+
+**Réponse `200 OK` (`application/json`) :** objet `LivrableDTO` mis à jour.
+
+**Erreurs possibles (`application/problem+json`) :** `400` (validation / URL invalide / stage non en cours), `401`, `403` (`AccesRefuseException` si le livrable appartient à un autre étudiant, rôle ou CSRF), `404` (livrable ou étape introuvable).
+
+---
+
+### `DELETE /api/etudiant/livrables/{id}`
+
+Supprime un livrable appartenant au stage en cours de l'étudiant connecté et son historique d'avancement. En-tête CSRF `X-XSRF-TOKEN` obligatoire.
+
+- **Méthode service appelée** : `LivrableService.supprimer(id, principal.getName())`
+
+**Réponse `204 No Content`** (corps vide).
+
+**Erreurs possibles (`application/problem+json`) :** `401`, `403` (`AccesRefuseException` si le livrable appartient à un autre étudiant, rôle ou CSRF), `404` (livrable introuvable).
+
+---
+
+### `POST /api/etudiant/livrables/{livrableId}/avancements`
+
+Déclare un avancement sur un livrable du stage en cours de l'étudiant connecté. Le pourcentage ne peut pas être inférieur au dernier pourcentage déclaré. En-tête CSRF `X-XSRF-TOKEN` obligatoire.
+
+- **Méthode service appelée** : `AvancementService.declarer(livrableId, request, principal.getName())`
+- **DTO d'entrée** : `AvancementRequest` (`pourcentage` entier obligatoire entre `0` et `100`, `commentaire` obligatoire ≤ 4000 car., `difficultes` facultatives ≤ 4000 car.).
+- **DTO de réponse** : `AvancementDTO`
+- **En-tête de réponse** : `Location: /api/etudiant/livrables/{livrableId}/avancements/{id}`
+
+**Corps de requête :**
+
+```json
+{
+  "pourcentage": 60,
+  "commentaire": "Implémentation de l'API REST et des tests MockMvc.",
+  "difficultes": "Ajustement de la gestion CSRF pour fetch()."
+}
+```
+
+**Réponse `201 Created` (`application/json`) :**
+
+```json
+{
+  "id": 15,
+  "pourcentage": 60,
+  "commentaire": "Implémentation de l'API REST et des tests MockMvc.",
+  "difficultes": "Ajustement de la gestion CSRF pour fetch().",
+  "dateDeclaration": "2027-03-18T11:15:00"
+}
+```
+
+**Erreurs possibles (`application/problem+json`) :** `400` (validation / pourcentage décroissant / stage non en cours), `401`, `403` (`AccesRefuseException` si le livrable appartient à un autre étudiant, rôle ou CSRF), `404` (livrable introuvable).
 
 ---
 

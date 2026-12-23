@@ -8,22 +8,36 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import java.net.URI;
 import java.security.Principal;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import tn.iit.stages.config.OpenApiConfig;
+import tn.iit.stages.dto.request.AvancementRequest;
+import tn.iit.stages.dto.request.LivrableRequest;
+import tn.iit.stages.dto.response.AvancementDTO;
 import tn.iit.stages.dto.response.EtapeDTO;
 import tn.iit.stages.dto.response.EtudiantProfilResponse;
+import tn.iit.stages.dto.response.LivrableDTO;
 import tn.iit.stages.dto.response.ObservationDTO;
 import tn.iit.stages.dto.response.ReunionDTO;
 import tn.iit.stages.dto.response.StageEtudiantResponse;
+import tn.iit.stages.service.AvancementService;
 import tn.iit.stages.service.EtudiantService;
+import tn.iit.stages.service.LivrableService;
 import tn.iit.stages.service.StageService;
 
 /**
@@ -39,6 +53,8 @@ public class EtudiantRestController {
 
     private final EtudiantService etudiantService;
     private final StageService stageService;
+    private final AvancementService avancementService;
+    private final LivrableService livrableService;
 
     @Operation(
             summary = "Consulter le profil de l'étudiant connecté",
@@ -213,5 +229,225 @@ public class EtudiantRestController {
     @GetMapping(value = "/stage/observations", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<ObservationDTO>> getObservations(Principal principal) {
         return ResponseEntity.ok(stageService.consulterPourEtudiant(principal.getName()).observations());
+    }
+
+    // ------------------------------------------------------------------ #30 : Livrables et avancements
+
+    @Operation(
+            summary = "Lister les livrables du stage de l'étudiant connecté",
+            description = "Retourne les livrables déposés avec leur historique d'avancement. "
+                    + "Renvoie une liste vide si aucun livrable n'est encore déposé.")
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Livrables retournés avec succès",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            array = @ArraySchema(schema = @Schema(implementation = LivrableDTO.class)))),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Authentification requise",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Accès refusé (rôle ROLE_ETUDIANT requis)",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Aucun stage associé à l'étudiant",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                            schema = @Schema(implementation = ProblemDetail.class)))
+    })
+    @GetMapping(value = "/livrables", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<LivrableDTO>> getLivrables(Principal principal) {
+        return ResponseEntity.ok(stageService.consulterPourEtudiant(principal.getName()).livrables());
+    }
+
+    @Operation(
+            summary = "Déposer un livrable",
+            description = "Ajoute un nouveau livrable au stage en cours de l'étudiant connecté "
+                    + "(URL http:// ou https:// obligatoire, étape facultative du même stage).")
+    @SecurityRequirement(name = OpenApiConfig.CSRF_SCHEME)
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "201",
+                    description = "Livrable créé avec succès (en-tête Location fourni)",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = LivrableDTO.class))),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Données invalides ou stage non actif",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Authentification requise",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Accès refusé ou jeton CSRF absent/invalide",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Étape rattachée introuvable dans le stage de l'étudiant",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                            schema = @Schema(implementation = ProblemDetail.class)))
+    })
+    @PostMapping(
+            value = "/livrables",
+            consumes = MediaType.APPLICATION_JSON_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<LivrableDTO> ajouterLivrable(
+            @Valid @RequestBody LivrableRequest request, Principal principal) {
+        LivrableDTO created = livrableService.ajouter(request, principal.getName());
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest()
+                .path("/{id}")
+                .buildAndExpand(created.id())
+                .toUri();
+        return ResponseEntity.created(location).body(created);
+    }
+
+    @Operation(
+            summary = "Modifier un livrable",
+            description = "Met à jour un livrable appartenant au stage en cours de l'étudiant connecté.")
+    @SecurityRequirement(name = OpenApiConfig.CSRF_SCHEME)
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Livrable mis à jour avec succès",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = LivrableDTO.class))),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Données invalides ou stage non actif",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Authentification requise",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Livrable d'un autre étudiant, rôle insuffisant ou jeton CSRF absent/invalide",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Livrable ou étape introuvable",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                            schema = @Schema(implementation = ProblemDetail.class)))
+    })
+    @PutMapping(
+            value = "/livrables/{id}",
+            consumes = MediaType.APPLICATION_JSON_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<LivrableDTO> modifierLivrable(
+            @PathVariable("id") Long id,
+            @Valid @RequestBody LivrableRequest request,
+            Principal principal) {
+        return ResponseEntity.ok(livrableService.modifier(id, request, principal.getName()));
+    }
+
+    @Operation(
+            summary = "Supprimer un livrable",
+            description = "Supprime un livrable appartenant au stage en cours de l'étudiant connecté "
+                    + "ainsi que son historique d'avancement.")
+    @SecurityRequirement(name = OpenApiConfig.CSRF_SCHEME)
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "Livrable supprimé avec succès"),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Authentification requise",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Livrable d'un autre étudiant, rôle insuffisant ou jeton CSRF absent/invalide",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Livrable introuvable",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                            schema = @Schema(implementation = ProblemDetail.class)))
+    })
+    @DeleteMapping("/livrables/{id}")
+    public ResponseEntity<Void> supprimerLivrable(@PathVariable("id") Long id, Principal principal) {
+        livrableService.supprimer(id, principal.getName());
+        return ResponseEntity.noContent().build();
+    }
+
+    @Operation(
+            summary = "Déclarer l'avancement d'un livrable",
+            description = "Enregistre une nouvelle déclaration d'avancement sur un livrable du stage "
+                    + "en cours de l'étudiant connecté. Le pourcentage ne peut pas diminuer.")
+    @SecurityRequirement(name = OpenApiConfig.CSRF_SCHEME)
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "201",
+                    description = "Avancement déclaré avec succès (en-tête Location fourni)",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = AvancementDTO.class))),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Données invalides, pourcentage décroissant ou stage non actif",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Authentification requise",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Livrable d'un autre étudiant, rôle insuffisant ou jeton CSRF absent/invalide",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Livrable introuvable",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                            schema = @Schema(implementation = ProblemDetail.class)))
+    })
+    @PostMapping(
+            value = "/livrables/{livrableId}/avancements",
+            consumes = MediaType.APPLICATION_JSON_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<AvancementDTO> declarerAvancement(
+            @PathVariable("livrableId") Long livrableId,
+            @Valid @RequestBody AvancementRequest request,
+            Principal principal) {
+        AvancementDTO created = avancementService.declarer(livrableId, request, principal.getName());
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest()
+                .path("/{id}")
+                .buildAndExpand(created.id())
+                .toUri();
+        return ResponseEntity.created(location).body(created);
     }
 }
