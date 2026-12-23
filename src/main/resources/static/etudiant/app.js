@@ -1,4 +1,12 @@
-import { get, logout } from "./api.js";
+import { del, get, logout, post, put } from "./api.js";
+import {
+    applyApiFormErrors,
+    clearFormErrors,
+    isValidHttpUrl,
+    setSubmitting,
+    showFieldError,
+    showToast
+} from "./forms.js";
 
 const STATUT_STAGE_LABELS = {
     EN_ATTENTE_AFFECTATION: { label: "En attente d'affectation", css: "badge-amber" },
@@ -25,6 +33,14 @@ const STATUT_REUNION_LABELS = {
 const TYPE_OBSERVATION_LABELS = {
     OBSERVATION: { label: "Observation", css: "badge-blue", cardClass: "is-observation" },
     RECOMMANDATION: { label: "Recommandation", css: "badge-teal", cardClass: "is-recommandation" }
+};
+
+const state = {
+    etapes: [],
+    livrables: [],
+    editingLivrableId: null,
+    deletingLivrable: null,
+    deleteModal: null
 };
 
 const dateFormatter = new Intl.DateTimeFormat("fr-FR", {
@@ -130,6 +146,36 @@ function showView(viewName) {
     setVisible("dashboard-content", viewName === "dashboard");
 }
 
+function pluralize(count, singular, plural) {
+    return `${count} ${count > 1 ? plural : singular}`;
+}
+
+function renderInlineError(container, error, onRetry) {
+    container.replaceChildren();
+    const alert = el("div", "alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2 mb-0");
+    alert.setAttribute("role", "alert");
+    alert.append(el("span", "", error.detail || "Impossible de charger cette section."));
+    const retryBtn = el("button", "btn btn-sm btn-outline-dark", "Réessayer");
+    retryBtn.type = "button";
+    retryBtn.addEventListener("click", onRetry);
+    alert.append(retryBtn);
+    container.append(alert);
+}
+
+function renderEmptyState(container, message) {
+    container.replaceChildren(el("div", "empty-state", message));
+}
+
+function findEtapeLabel(etapeId) {
+    if (etapeId === null || etapeId === undefined) {
+        return null;
+    }
+    const match = state.etapes.find((etape) => Number(etape.id) === Number(etapeId));
+    return match ? `Étape ${match.ordre} : ${match.libelle}` : `Étape #${etapeId}`;
+}
+
+// ------------------------------------------------------------------ Profil & Stage (#31)
+
 function renderProfil(profil) {
     const nameEl = document.getElementById("nav-student-name");
     const roleEl = document.getElementById("nav-student-role");
@@ -197,37 +243,43 @@ function renderStage(stage) {
     }
 }
 
-function renderInlineError(container, error, onRetry) {
-    container.replaceChildren();
-    const alert = el("div", "alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2 mb-0");
-    alert.setAttribute("role", "alert");
-    alert.append(el("span", "", error.detail || "Impossible de charger cette section."));
-    const retryBtn = el("button", "btn btn-sm btn-outline-dark", "Réessayer");
-    retryBtn.type = "button";
-    retryBtn.addEventListener("click", onRetry);
-    alert.append(retryBtn);
-    container.append(alert);
-}
+// ------------------------------------------------------------------ Étapes (#31)
 
-function renderEmptyState(container, message) {
-    container.replaceChildren(el("div", "empty-state", message));
-}
+function populateEtapeSelect() {
+    const select = document.getElementById("livrable-etapeId");
+    if (!select) {
+        return;
+    }
+    const previousValue = select.value;
+    select.replaceChildren();
+    const defaultOption = el("option", "", "Aucune étape spécifique");
+    defaultOption.value = "";
+    select.append(defaultOption);
 
-function pluralize(count, singular, plural) {
-    return `${count} ${count > 1 ? plural : singular}`;
+    for (const etape of state.etapes) {
+        const option = el("option", "", `Étape ${etape.ordre} : ${etape.libelle}`);
+        option.value = String(etape.id);
+        select.append(option);
+    }
+
+    if (previousValue && state.etapes.some((e) => String(e.id) === previousValue)) {
+        select.value = previousValue;
+    }
 }
 
 function renderEtapes(etapes) {
     const body = document.getElementById("etapes-body");
     const countEl = document.getElementById("etapes-count");
-    countEl.textContent = pluralize(etapes.length, "étape", "étapes");
+    const sorted = [...etapes].sort((a, b) => (a.ordre ?? 0) - (b.ordre ?? 0));
+    state.etapes = sorted;
+    populateEtapeSelect();
+    countEl.textContent = pluralize(sorted.length, "étape", "étapes");
 
-    if (!etapes.length) {
+    if (!sorted.length) {
         renderEmptyState(body, "Aucune étape n'est encore définie pour ce stage.");
         return;
     }
 
-    const sorted = [...etapes].sort((a, b) => (a.ordre ?? 0) - (b.ordre ?? 0));
     const timeline = el("ol", "etapes-timeline");
 
     for (const etape of sorted) {
@@ -272,6 +324,429 @@ function renderEtapes(etapes) {
 
     body.replaceChildren(timeline);
 }
+
+// ------------------------------------------------------------------ Livrables CRUD (#32)
+
+function resetLivrableForm() {
+    const form = document.getElementById("livrable-form");
+    const titleEl = document.getElementById("livrable-form-title");
+    const submitBtn = document.getElementById("livrable-submit-btn");
+    const cancelBtn = document.getElementById("livrable-cancel-btn");
+
+    state.editingLivrableId = null;
+    form.reset();
+    clearFormErrors(form);
+    titleEl.textContent = "Déposer un livrable";
+    setSubmitting(submitBtn, false, "Déposer le livrable");
+    cancelBtn.classList.add("d-none");
+
+    document.querySelectorAll(".livrable-card.is-editing")
+        .forEach((card) => card.classList.remove("is-editing"));
+}
+
+function enterEditLivrable(livrable) {
+    const form = document.getElementById("livrable-form");
+    const titleEl = document.getElementById("livrable-form-title");
+    const submitBtn = document.getElementById("livrable-submit-btn");
+    const cancelBtn = document.getElementById("livrable-cancel-btn");
+
+    state.editingLivrableId = livrable.id;
+    clearFormErrors(form);
+    form.elements.titre.value = livrable.titre || "";
+    form.elements.url.value = livrable.url || "";
+    form.elements.description.value = livrable.description || "";
+    form.elements.etapeId.value = livrable.etapeId ? String(livrable.etapeId) : "";
+
+    titleEl.textContent = "Modifier le livrable";
+    setSubmitting(submitBtn, false, "Enregistrer les modifications");
+    cancelBtn.classList.remove("d-none");
+
+    renderLivrables(state.livrables);
+    form.scrollIntoView({ behavior: "smooth", block: "center" });
+    form.elements.titre.focus();
+}
+
+function openDeleteModal(livrable) {
+    state.deletingLivrable = livrable;
+    document.getElementById("delete-livrable-name").textContent = livrable.titre || `Livrable #${livrable.id}`;
+    const errBox = document.getElementById("delete-livrable-error");
+    errBox.textContent = "";
+    errBox.classList.add("d-none");
+
+    const confirmBtn = document.getElementById("confirm-delete-livrable-btn");
+    setSubmitting(confirmBtn, false, "Supprimer");
+
+    if (!state.deleteModal && window.bootstrap && window.bootstrap.Modal) {
+        state.deleteModal = new window.bootstrap.Modal(document.getElementById("delete-livrable-modal"));
+    }
+    state.deleteModal?.show();
+}
+
+function selectLivrableForAvancement(livrableId) {
+    const select = document.getElementById("avancement-livrableId");
+    const section = document.getElementById("section-avancement");
+    if (select && livrableId !== null && livrableId !== undefined) {
+        select.value = String(livrableId);
+        updateAvancementHint();
+    }
+    section?.scrollIntoView({ behavior: "smooth", block: "start" });
+    document.getElementById("avancement-pourcentage")?.focus();
+}
+
+function updateAvancementHint() {
+    const select = document.getElementById("avancement-livrableId");
+    const hint = document.getElementById("avancement-pourcentage-hint");
+    const input = document.getElementById("avancement-pourcentage");
+    if (!select || !hint || !input) {
+        return;
+    }
+    const selected = state.livrables.find((l) => String(l.id) === select.value);
+    if (!selected) {
+        hint.textContent = "";
+        return;
+    }
+    const current = Number(selected.pourcentageCourant) || 0;
+    hint.textContent = `Minimum autorisé : ${current} % (avancement actuel).`;
+    input.min = String(current);
+    if (!input.value) {
+        input.placeholder = `Ex. ${Math.min(100, current + 10)}`;
+    }
+}
+
+function populateAvancementLivrableSelect() {
+    const select = document.getElementById("avancement-livrableId");
+    const emptyBox = document.getElementById("avancement-no-livrable");
+    const formWrapper = document.getElementById("avancement-form-wrapper");
+    if (!select || !emptyBox || !formWrapper) {
+        return;
+    }
+
+    const hasLivrables = state.livrables.length > 0;
+    emptyBox.classList.toggle("d-none", hasLivrables);
+    formWrapper.classList.toggle("d-none", !hasLivrables);
+
+    const previousValue = select.value;
+    select.replaceChildren();
+    for (const livrable of state.livrables) {
+        const option = el(
+            "option",
+            "",
+            `${livrable.titre} (${Number(livrable.pourcentageCourant) || 0} %)`);
+        option.value = String(livrable.id);
+        select.append(option);
+    }
+
+    if (previousValue && state.livrables.some((l) => String(l.id) === previousValue)) {
+        select.value = previousValue;
+    }
+    updateAvancementHint();
+}
+
+function renderLivrables(livrables) {
+    const body = document.getElementById("livrables-body");
+    const countEl = document.getElementById("livrables-count");
+    state.livrables = Array.isArray(livrables) ? livrables : [];
+    populateAvancementLivrableSelect();
+    countEl.textContent = pluralize(state.livrables.length, "livrable", "livrables");
+
+    if (!state.livrables.length) {
+        renderEmptyState(body, "Aucun livrable déposé pour le moment. Utilisez le formulaire ci-dessus pour ajouter votre premier livrable.");
+        return;
+    }
+
+    const list = el("div", "d-grid gap-3");
+    for (const livrable of state.livrables) {
+        const isEditing = Number(state.editingLivrableId) === Number(livrable.id);
+        const card = el("article", `livrable-card${isEditing ? " is-editing" : ""}`);
+
+        const header = el("div", "d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2");
+        const titleGroup = el("div", "d-flex flex-wrap align-items-center gap-2");
+        titleGroup.append(el("h3", "h6 fw-bold mb-0", livrable.titre || "Livrable"));
+        titleGroup.append(el("span", "badge badge-statut badge-teal",
+            `${Number(livrable.pourcentageCourant) || 0} %`));
+        header.append(titleGroup);
+
+        const actions = el("div", "d-flex flex-wrap gap-2");
+        const progressBtn = el("button", "btn btn-sm btn-outline-success", "Déclarer avancement");
+        progressBtn.type = "button";
+        progressBtn.addEventListener("click", () => selectLivrableForAvancement(livrable.id));
+
+        const editBtn = el("button", "btn btn-sm btn-outline-primary", "Modifier");
+        editBtn.type = "button";
+        editBtn.addEventListener("click", () => enterEditLivrable(livrable));
+
+        const deleteBtn = el("button", "btn btn-sm btn-outline-danger", "Supprimer");
+        deleteBtn.type = "button";
+        deleteBtn.addEventListener("click", () => openDeleteModal(livrable));
+
+        actions.append(progressBtn, editBtn, deleteBtn);
+        header.append(actions);
+        card.append(header);
+
+        const meta = el("div", "d-flex flex-wrap gap-3 small text-muted mb-2");
+        const safeUrl = safeWebUrl(livrable.url);
+        if (safeUrl) {
+            const link = el("a", "link-success text-decoration-underline fw-semibold", "Ouvrir le lien du livrable");
+            link.href = safeUrl;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            meta.append(link);
+        }
+        if (livrable.dateDepot) {
+            meta.append(el("span", "", `Déposé le : ${formatDateTime(livrable.dateDepot)}`));
+        }
+        const etapeLabel = findEtapeLabel(livrable.etapeId);
+        if (etapeLabel) {
+            meta.append(el("span", "", etapeLabel));
+        }
+        if (meta.childNodes.length) {
+            card.append(meta);
+        }
+
+        if (livrable.description) {
+            card.append(el("p", "small mb-2", livrable.description));
+        }
+
+        const avancements = Array.isArray(livrable.avancements) ? livrable.avancements : [];
+        if (avancements.length > 0) {
+            const histTitle = el("p", "small fw-semibold text-muted mb-2 mt-3",
+                `Historique d'avancement (${avancements.length})`);
+            card.append(histTitle);
+            const histList = el("ul", "avancement-history");
+            for (const av of [...avancements].reverse()) {
+                const item = el("li", "avancement-history-item");
+                const top = el("div", "d-flex flex-wrap justify-content-between gap-2 mb-1");
+                top.append(el("strong", "", `${av.pourcentage} %`));
+                if (av.dateDeclaration) {
+                    top.append(el("span", "text-muted small", formatDateTime(av.dateDeclaration)));
+                }
+                item.append(top);
+                item.append(el("div", "", av.commentaire || ""));
+                if (av.difficultes) {
+                    item.append(el("div", "text-muted small mt-1", `Difficultés : ${av.difficultes}`));
+                }
+                histList.append(item);
+            }
+            card.append(histList);
+        }
+
+        list.append(card);
+    }
+
+    body.replaceChildren(list);
+}
+
+function validateLivrableForm(form) {
+    let valid = true;
+    const titre = form.elements.titre.value.trim();
+    const url = form.elements.url.value.trim();
+    const description = form.elements.description.value.trim();
+
+    if (!titre) {
+        showFieldError(form, "titre", "Le titre est obligatoire.");
+        valid = false;
+    } else if (titre.length > 255) {
+        showFieldError(form, "titre", "Le titre ne doit pas dépasser 255 caractères.");
+        valid = false;
+    }
+
+    if (!url) {
+        showFieldError(form, "url", "Le lien est obligatoire.");
+        valid = false;
+    } else if (url.length > 2048) {
+        showFieldError(form, "url", "Le lien ne doit pas dépasser 2048 caractères.");
+        valid = false;
+    } else if (!isValidHttpUrl(url, 2048)) {
+        showFieldError(form, "url", "Le lien doit être une URL HTTP ou HTTPS valide.");
+        valid = false;
+    }
+
+    if (description.length > 4000) {
+        showFieldError(form, "description", "La description ne doit pas dépasser 4000 caractères.");
+        valid = false;
+    }
+
+    return valid;
+}
+
+async function handleLivrableSubmit(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const submitBtn = document.getElementById("livrable-submit-btn");
+    const isEdit = state.editingLivrableId !== null;
+    const defaultLabel = isEdit ? "Enregistrer les modifications" : "Déposer le livrable";
+
+    clearFormErrors(form);
+    if (!validateLivrableForm(form)) {
+        form.querySelector(".is-invalid")?.focus();
+        return;
+    }
+
+    const etapeRaw = form.elements.etapeId.value;
+    const descTrimmed = form.elements.description.value.trim();
+    const payload = {
+        titre: form.elements.titre.value.trim(),
+        url: form.elements.url.value.trim(),
+        description: descTrimmed || null,
+        etapeId: etapeRaw ? Number(etapeRaw) : null
+    };
+
+    setSubmitting(submitBtn, true, defaultLabel, isEdit ? "Enregistrement…" : "Dépôt en cours…");
+    try {
+        if (isEdit) {
+            await put(`/api/etudiant/livrables/${state.editingLivrableId}`, payload);
+            showToast("Livrable mis à jour avec succès.", "success");
+        } else {
+            await post("/api/etudiant/livrables", payload);
+            showToast("Livrable déposé avec succès.", "success");
+        }
+        resetLivrableForm();
+        await loadSection("/api/etudiant/livrables", "livrables-body", renderLivrables);
+    } catch (error) {
+        if (error.status === 401) {
+            return;
+        }
+        setSubmitting(submitBtn, false, defaultLabel);
+        applyApiFormErrors(form, error);
+    }
+}
+
+async function handleConfirmDeleteLivrable() {
+    const livrable = state.deletingLivrable;
+    if (!livrable) {
+        return;
+    }
+    const confirmBtn = document.getElementById("confirm-delete-livrable-btn");
+    const errBox = document.getElementById("delete-livrable-error");
+    errBox.classList.add("d-none");
+    errBox.textContent = "";
+
+    setSubmitting(confirmBtn, true, "Supprimer", "Suppression…");
+    try {
+        await del(`/api/etudiant/livrables/${livrable.id}`);
+        if (Number(state.editingLivrableId) === Number(livrable.id)) {
+            resetLivrableForm();
+        }
+        state.deletingLivrable = null;
+        state.deleteModal?.hide();
+        showToast("Livrable supprimé avec succès.", "success");
+        await loadSection("/api/etudiant/livrables", "livrables-body", renderLivrables);
+    } catch (error) {
+        if (error.status === 401) {
+            return;
+        }
+        setSubmitting(confirmBtn, false, "Supprimer");
+        errBox.textContent = error.detail || "Impossible de supprimer ce livrable.";
+        errBox.classList.remove("d-none");
+    }
+}
+
+// ------------------------------------------------------------------ Avancement (#32)
+
+function validateAvancementForm(form) {
+    let valid = true;
+    const livrableId = form.elements.livrableId.value;
+    const rawPct = form.elements.pourcentage.value.trim();
+    const commentaire = form.elements.commentaire.value.trim();
+    const difficultes = form.elements.difficultes.value.trim();
+
+    if (!livrableId) {
+        showFieldError(form, "livrableId", "Veuillez sélectionner un livrable.");
+        valid = false;
+    }
+
+    if (rawPct === "") {
+        showFieldError(form, "pourcentage", "Le pourcentage est obligatoire.");
+        valid = false;
+    } else {
+        const pct = Number(rawPct);
+        if (!Number.isInteger(pct) || pct < 0 || pct > 100) {
+            showFieldError(form, "pourcentage", "Le pourcentage doit être un entier entre 0 et 100.");
+            valid = false;
+        } else {
+            const selected = state.livrables.find((l) => String(l.id) === livrableId);
+            const current = selected ? Number(selected.pourcentageCourant) || 0 : 0;
+            if (pct < current) {
+                showFieldError(form, "pourcentage",
+                    `Le pourcentage ne peut pas être inférieur à ${current} %.`);
+                valid = false;
+            }
+        }
+    }
+
+    if (!commentaire) {
+        showFieldError(form, "commentaire", "Le commentaire est obligatoire.");
+        valid = false;
+    } else if (commentaire.length > 4000) {
+        showFieldError(form, "commentaire", "Le commentaire ne doit pas dépasser 4000 caractères.");
+        valid = false;
+    }
+
+    if (difficultes.length > 4000) {
+        showFieldError(form, "difficultes", "Les difficultés ne doivent pas dépasser 4000 caractères.");
+        valid = false;
+    }
+
+    return valid;
+}
+
+async function handleAvancementSubmit(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const submitBtn = document.getElementById("avancement-submit-btn");
+    const defaultLabel = "Enregistrer l'avancement";
+
+    clearFormErrors(form);
+    if (!validateAvancementForm(form)) {
+        form.querySelector(".is-invalid")?.focus();
+        return;
+    }
+
+    const livrableId = form.elements.livrableId.value;
+    const diffTrimmed = form.elements.difficultes.value.trim();
+    const payload = {
+        pourcentage: Number(form.elements.pourcentage.value.trim()),
+        commentaire: form.elements.commentaire.value.trim(),
+        difficultes: diffTrimmed || null
+    };
+
+    setSubmitting(submitBtn, true, defaultLabel, "Enregistrement…");
+    try {
+        await post(`/api/etudiant/livrables/${livrableId}/avancements`, payload);
+        form.reset();
+        clearFormErrors(form);
+        showToast("Avancement enregistré avec succès.", "success");
+
+        // Met à jour l'historique persisté et le taux d'avancement global du stage sans rechargement
+        await Promise.allSettled([
+            loadSection("/api/etudiant/livrables", "livrables-body", renderLivrables),
+            refreshStageSummary()
+        ]);
+    } catch (error) {
+        if (error.status === 401) {
+            return;
+        }
+        applyApiFormErrors(form, error);
+    } finally {
+        setSubmitting(submitBtn, false, defaultLabel);
+    }
+}
+
+async function refreshStageSummary() {
+    try {
+        const stage = await get("/api/etudiant/stage");
+        if (stage) {
+            renderStage(stage);
+        }
+    } catch (error) {
+        if (error.status === 401) {
+            return;
+        }
+        showToast("Avancement enregistré, mais impossible d'actualiser le résumé du stage.", "warning");
+    }
+}
+
+// ------------------------------------------------------------------ Réunions & Observations (#31)
 
 function renderReunions(reunions) {
     const body = document.getElementById("reunions-body");
@@ -364,6 +839,8 @@ function renderObservations(observations) {
     body.replaceChildren(list);
 }
 
+// ------------------------------------------------------------------ Chargement principal
+
 async function loadSection(endpoint, bodyId, renderer) {
     const body = document.getElementById(bodyId);
     try {
@@ -414,26 +891,36 @@ async function loadDashboard() {
     renderStage(stageResult.value);
     showView("dashboard");
 
+    // Charge d'abord étapes puis livrables/réunions/observations en parallèle
     await Promise.allSettled([
         loadSection("/api/etudiant/stage/etapes", "etapes-body", renderEtapes),
+        loadSection("/api/etudiant/livrables", "livrables-body", renderLivrables),
         loadSection("/api/etudiant/stage/reunions", "reunions-body", renderReunions),
         loadSection("/api/etudiant/stage/observations", "observations-body", renderObservations)
     ]);
+    // Re-rend les libellés d'étapes sur les livrables une fois les deux réponses arrivées
+    if (state.livrables.length > 0 && state.etapes.length > 0) {
+        renderLivrables(state.livrables);
+    }
 }
 
 function wireEvents() {
-    const refreshBtn = document.getElementById("btn-refresh");
-    const retryGlobalBtn = document.getElementById("btn-retry-global");
-    const retryNoStageBtn = document.getElementById("btn-retry-no-stage");
-    const logoutBtn = document.getElementById("btn-logout");
+    document.getElementById("btn-refresh")?.addEventListener("click", loadDashboard);
+    document.getElementById("btn-retry-global")?.addEventListener("click", loadDashboard);
+    document.getElementById("btn-retry-no-stage")?.addEventListener("click", loadDashboard);
 
-    refreshBtn?.addEventListener("click", loadDashboard);
-    retryGlobalBtn?.addEventListener("click", loadDashboard);
-    retryNoStageBtn?.addEventListener("click", loadDashboard);
+    const logoutBtn = document.getElementById("btn-logout");
     logoutBtn?.addEventListener("click", async () => {
         logoutBtn.disabled = true;
         await logout();
     });
+
+    document.getElementById("livrable-form")?.addEventListener("submit", handleLivrableSubmit);
+    document.getElementById("livrable-cancel-btn")?.addEventListener("click", resetLivrableForm);
+    document.getElementById("confirm-delete-livrable-btn")?.addEventListener("click", handleConfirmDeleteLivrable);
+
+    document.getElementById("avancement-form")?.addEventListener("submit", handleAvancementSubmit);
+    document.getElementById("avancement-livrableId")?.addEventListener("change", updateAvancementHint);
 
     const navLinks = document.querySelectorAll(".nav-pills .nav-link");
     navLinks.forEach((link) => {
