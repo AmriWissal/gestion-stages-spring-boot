@@ -2,6 +2,7 @@
 <html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{layout :: head}"></head>
 <body><div class="shell"><div th:replace="~{layout :: menu}"></div><main><div th:replace="~{layout :: header}"></div><div th:replace="~{layout :: messages}"></div><section class="hero"><small>Portail des stages</small><h1>Encadrement</h1><p>Retrouvez les étapes du suivi de vos stagiaires.</p></section>
+    <div th:replace="~{enseignant/reunions/demandes :: bloc(true)}"></div>
 <section class="panel mt-4 p-4">
   <h2>Prochaines réunions</h2>
   <p th:if="${prochaines == null}">Agenda indisponible.</p>

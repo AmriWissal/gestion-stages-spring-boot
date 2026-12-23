@@ -3,6 +3,7 @@ package tn.iit.stages.controller.web;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Comparator;
+import tn.iit.stages.controller.web.enseignant.DemandesReunionVue;
 import java.util.Optional;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -18,7 +19,11 @@ public class AccueilController {
     private final Optional<EncadrementVue> suivi;
     private final Optional<ReunionsVue> agenda;
 
-    public AccueilController(Optional<EncadrementVue> suivi, Optional<ReunionsVue> agenda) {
+    private final Optional<DemandesReunionVue> demandes;
+
+    public AccueilController(Optional<EncadrementVue> suivi, Optional<ReunionsVue> agenda,
+            Optional<DemandesReunionVue> demandes) {
+        this.demandes = demandes;
         this.suivi = suivi;
         this.agenda = agenda;
     }
@@ -36,11 +41,17 @@ public class AccueilController {
             throw new org.springframework.web.server.ResponseStatusException(
                     org.springframework.http.HttpStatus.FORBIDDEN);
         }
-        if (suivi.isPresent() && agenda.isPresent()) {
+        if (suivi.isPresent()) {
+            String enseignant = auth.getName();
+            var stages = suivi.get().lister(enseignant).stream()
+                    .filter(s -> enseignant.equals(s.encadrant())).toList();
+            demandes.ifPresent(d -> model.addAttribute("demandes", d.enAttente(enseignant).stream()
+                    .filter(r -> enseignant.equals(r.encadrant()))
+                    .filter(r -> stages.stream().anyMatch(s -> s.id() == r.stageId())).toList()));
+            if (agenda.isEmpty()) return "enseignant/accueil";
             String login = auth.getName();
             var maintenant = LocalDateTime.now(ZoneId.of("Africa/Tunis"));
-            var prochaines = suivi.get().lister(login).stream()
-                    .filter(stage -> login.equals(stage.encadrant()))
+            var prochaines = stages.stream()
                     .flatMap(stage -> agenda.get().lister(login, stage.id()).stream()
                             .filter(r -> r.stageId() == stage.id())
                             .filter(r -> r.etat() == ReunionsVue.Etat.PLANIFIEE)
