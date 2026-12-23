@@ -179,4 +179,18 @@ class StageServiceTest {
         assertThatThrownBy(() -> service.consulterPourEtudiant(ETUDIANT))
             .isInstanceOf(RessourceIntrouvableException.class);
     }
+
+    @Test
+    void consulterStagePourEtudiantGereEncadrantNullEtAbsenceDeStage() {
+        Stage sansEncadrant = stage(etudiant(ETUDIANT, "M1"), entreprise("alpha"));
+        when(stages.findByEtudiantEmailOrderByDateDebutDescIdDesc(ETUDIANT))
+            .thenReturn(List.of(sansEncadrant), List.of());
+
+        var resume = service.consulterStagePourEtudiant(" " + ETUDIANT.toUpperCase() + " ");
+        assertThat(resume.encadrant()).isNull();
+        assertThat(resume.entreprise().raisonSociale()).isEqualTo("alpha");
+        assertThatThrownBy(() -> service.consulterStagePourEtudiant(ETUDIANT))
+            .isInstanceOf(RessourceIntrouvableException.class)
+            .hasMessage("Aucun stage n'est actuellement associé à votre compte.");
+    }
 }

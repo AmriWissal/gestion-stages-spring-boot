@@ -5,6 +5,7 @@ import tn.iit.stages.dto.form.StageForm;
 import tn.iit.stages.dto.response.EtudiantDTO;
 import tn.iit.stages.dto.response.StageDTO;
 import tn.iit.stages.dto.response.StageDetailDTO;
+import tn.iit.stages.dto.response.StageEtudiantResponse;
 import tn.iit.stages.model.enums.StatutStage;
 
 /** Création des stages, affectation des encadrants et consultation des dossiers. */
@@ -21,6 +22,9 @@ public interface StageService {
 
     /** Dossier du stage actif de l'étudiant connecté ou, à défaut, du plus récent. */
     StageDetailDTO consulterPourEtudiant(String emailEtudiant);
+
+    /** Synthèse du stage actif (ou plus récent) de l'étudiant connecté pour l'API REST. */
+    StageEtudiantResponse consulterStagePourEtudiant(String emailEtudiant);
 
     /** Étudiants à qui l'on peut créer un stage. */
     List<EtudiantDTO> etudiantsDisponibles();
