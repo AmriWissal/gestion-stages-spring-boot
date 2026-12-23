@@ -17,10 +17,15 @@ import tn.iit.stages.controller.web.admin.EtudiantsVue.*;
 public class EtudiantController {
     private static final String VUES = "admin/etudiants/";
     private static final String LISTE = "redirect:/admin/etudiants";
-    private final EtudiantsVue dossiers;
+    private final java.util.Optional<EtudiantsVue> service;
 
-    public EtudiantController(EtudiantsVue dossiers) {
-        this.dossiers = dossiers;
+    public EtudiantController(java.util.Optional<EtudiantsVue> dossiers) {
+        this.service = dossiers;
+    }
+
+    private EtudiantsVue dossiers() {
+        return service.orElseThrow(() -> new ResponseStatusException(
+            HttpStatus.SERVICE_UNAVAILABLE, "Service métier indisponible"));
     }
 
     @ModelAttribute
@@ -34,12 +39,12 @@ public class EtudiantController {
     public String liste(@RequestParam(name="q", defaultValue="") String q,
                         @RequestParam(name="page", defaultValue="0") int page, Model model) {
         model.addAttribute("q", q.strip());
-        model.addAttribute("resultats", dossiers.rechercher(q.strip(), PageRequest.of(Math.max(page, 0), 10)));
+        model.addAttribute("resultats", dossiers().rechercher(q.strip(), PageRequest.of(Math.max(page, 0), 10)));
         return VUES + "liste";
     }
 
     private Fiche fiche(long id) {
-        return dossiers.lire(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        return dossiers().lire(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 
     @GetMapping("/{id}")
@@ -71,8 +76,8 @@ public class EtudiantController {
             erreurs.rejectValue("motDePasse", "obligatoire", "Mot de passe initial obligatoire.");
         }
         if (erreurs.hasErrors()) return VUES + "formulaire";
-        Resultat resultat = id == null ? dossiers.creer(saisie) :
-            dossiers.modifier(id, new Saisie(saisie.matricule(), saisie.nom(), saisie.prenom(), saisie.email(), null));
+        Resultat resultat = id == null ? dossiers().creer(saisie) :
+            dossiers().modifier(id, new Saisie(saisie.matricule(), saisie.nom(), saisie.prenom(), saisie.email(), null));
         switch (resultat) {
             case EMAIL_PRIS -> erreurs.rejectValue("email", "doublon", "Cette adresse e-mail est déjà utilisée.");
             case MATRICULE_PRIS -> erreurs.rejectValue("matricule", "doublon", "Ce matricule existe déjà.");
@@ -89,7 +94,7 @@ public class EtudiantController {
                             RedirectAttributes flash) {
         if (!confirmer) {
             flash.addFlashAttribute("error", "Suppression non confirmée.");
-        } else if (dossiers.supprimer(id) == Resultat.OK) {
+        } else if (dossiers().supprimer(id) == Resultat.OK) {
             flash.addFlashAttribute("success", "Dossier supprimé.");
         } else {
             flash.addFlashAttribute("error", "Suppression impossible. Vérifiez le dossier et ses affectations.");

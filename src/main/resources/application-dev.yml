@@ -1,0 +1,9 @@
+# Développement : MySQL local. Les valeurs se surchargent par variables d'environnement.
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/gestion_stages?createDatabaseIfNotExist=true}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: update
