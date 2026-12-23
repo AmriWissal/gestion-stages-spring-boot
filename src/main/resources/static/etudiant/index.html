@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>IIT · Espace Étudiant — Gestion des stages</title>
+    <link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/css/stages.css">
+    <link rel="stylesheet" href="/etudiant/styles.css">
+</head>
+<body class="etudiant-page">
+
+<header class="etudiant-topbar py-3">
+    <div class="container-fluid px-3 px-md-4 etudiant-topbar-inner d-flex justify-content-between align-items-center"
+         style="max-width: 1240px;">
+        <a class="brand" href="/etudiant/index.html" aria-label="Accueil Espace Étudiant">
+            <b>IIT</b>
+            <span>Portail des stages</span>
+        </a>
+        <div class="d-flex align-items-center flex-wrap gap-2 gap-md-3">
+            <div class="d-flex align-items-center gap-2 user-meta">
+                <span id="nav-student-name">Étudiant</span>
+                <span id="nav-student-role" class="badge rounded-pill text-bg-light text-dark">ETUDIANT</span>
+            </div>
+            <button id="btn-refresh" type="button" class="etudiant-btn-outline">Actualiser</button>
+            <button id="btn-logout" type="button" class="etudiant-btn-logout">Déconnexion</button>
+        </div>
+    </div>
+</header>
+
+<main class="etudiant-main">
+    <!-- État de chargement -->
+    <section id="state-loading" class="section-card text-center py-5" aria-live="polite">
+        <div class="spinner-border text-success mb-3" role="status" aria-hidden="true"></div>
+        <h1 class="h5 mb-1">Chargement de votre espace étudiant…</h1>
+        <p class="mb-0 text-muted">Récupération des informations de votre stage et de votre suivi.</p>
+    </section>
+
+    <!-- État d'erreur globale -->
+    <section id="state-error" class="alert alert-danger d-none rounded-4 p-4" role="alert">
+        <h1 class="h5 alert-heading mb-2" id="global-error-title">Impossible de charger les données</h1>
+        <p id="global-error-message" class="mb-3"></p>
+        <button id="btn-retry-global" type="button" class="btn btn-danger">Réessayer</button>
+    </section>
+
+    <!-- État aucun stage associé (404 sur /api/etudiant/stage) -->
+    <section id="state-no-stage" class="section-card text-center py-5 d-none" role="status">
+        <span class="badge badge-statut badge-blue mb-3">Information</span>
+        <h1 class="h4 mb-2">Aucun stage associé à votre compte</h1>
+        <p id="no-stage-message" class="mx-auto mb-4" style="max-width: 560px;">
+            Aucun stage n'est actuellement associé à votre compte. Contactez l'administration pédagogique.
+        </p>
+        <button id="btn-retry-no-stage" type="button" class="action">Actualiser</button>
+    </section>
+
+    <!-- Contenu principal du tableau de bord CSR -->
+    <div id="dashboard-content" class="d-none">
+        <!-- Section 1 : Mon stage -->
+        <section id="section-stage" class="mb-4" aria-labelledby="stage-sujet">
+            <div class="etudiant-hero mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                    <small class="text-uppercase fw-bold" style="color: #93f2d5;">Mon stage</small>
+                    <span id="stage-statut-badge" class="badge badge-statut badge-teal"></span>
+                </div>
+                <h1 id="stage-sujet">—</h1>
+                <p id="stage-description" class="mb-3"></p>
+                <div class="d-flex flex-wrap gap-3 small" style="color: #deebf5;">
+                    <span id="stage-periode"></span>
+                </div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-12">
+                    <div class="section-card">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fw-semibold">Avancement global des étapes</span>
+                            <span id="stage-progress-label" class="fw-bold text-success">0 %</span>
+                        </div>
+                        <div class="progress progress-iit" role="progressbar"
+                             aria-label="Taux d'avancement des étapes"
+                             aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="stage-progress-wrapper">
+                            <div id="stage-progress-bar" class="progress-bar" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-lg-6">
+                    <div class="section-card h-100">
+                        <div class="info-subcard">
+                            <h3>Entreprise d'accueil</h3>
+                            <ul id="stage-entreprise-list" class="info-list"></ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-lg-6">
+                    <div class="section-card h-100">
+                        <div class="info-subcard">
+                            <h3>Enseignant encadrant</h3>
+                            <div id="stage-encadrant-content"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Navigation par onglets (prête pour #32 livrables/avancements et #48 demande de réunion) -->
+        <ul class="nav nav-pills gap-2 mb-3" role="tablist" aria-label="Sections du suivi de stage">
+            <li class="nav-item" role="presentation">
+                <a class="nav-link active" href="#section-etapes">Étapes</a>
+            </li>
+            <li class="nav-item" role="presentation">
+                <a class="nav-link" href="#section-reunions">Réunions</a>
+            </li>
+            <li class="nav-item" role="presentation">
+                <a class="nav-link" href="#section-observations">Observations</a>
+            </li>
+        </ul>
+
+        <!-- Section 2 : Frise des étapes -->
+        <section id="section-etapes" class="section-card mb-4" aria-labelledby="heading-etapes">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h2 id="heading-etapes" class="section-title">Frise des étapes</h2>
+                <span id="etapes-count" class="badge badge-statut badge-navy">0 étape</span>
+            </div>
+            <div id="etapes-body"></div>
+        </section>
+
+        <!-- Section 3 : Réunions de suivi -->
+        <section id="section-reunions" class="section-card mb-4" aria-labelledby="heading-reunions">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h2 id="heading-reunions" class="section-title">Réunions de suivi</h2>
+                <span id="reunions-count" class="badge badge-statut badge-navy">0 réunion</span>
+            </div>
+            <div id="reunions-body"></div>
+        </section>
+
+        <!-- Section 4 : Observations et recommandations -->
+        <section id="section-observations" class="section-card mb-4" aria-labelledby="heading-observations">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h2 id="heading-observations" class="section-title">Observations &amp; recommandations</h2>
+                <span id="observations-count" class="badge badge-statut badge-navy">0 message</span>
+            </div>
+            <div id="observations-body"></div>
+        </section>
+    </div>
+</main>
+
+<footer class="etudiant-footer">
+    Institut International de Technologie · Sfax — Espace Étudiant
+</footer>
+
+<script type="module" src="/etudiant/app.js"></script>
+</body>
+</html>

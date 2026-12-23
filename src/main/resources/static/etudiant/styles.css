@@ -1,0 +1,312 @@
+/* Espace étudiant CSR — complète Bootstrap 5.3.3 et /css/stages.css */
+
+.etudiant-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: #f3f6fa;
+    color: #162843;
+}
+
+.etudiant-topbar {
+    background: #112847;
+    color: #ffffff;
+    border-bottom: 3px solid #09695f;
+}
+
+.etudiant-topbar .brand {
+    margin-bottom: 0;
+    color: #ffffff;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.etudiant-topbar .user-meta {
+    color: #deebf5;
+    font-size: 0.95rem;
+}
+
+.etudiant-main {
+    flex: 1 0 auto;
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: clamp(18px, 3vw, 36px);
+}
+
+.etudiant-hero {
+    border-radius: 18px;
+    padding: clamp(22px, 3.2vw, 34px);
+    background:
+        repeating-radial-gradient(circle at 105% 120%, transparent 0 21px, #ffffff12 22px 23px),
+        linear-gradient(120deg, #102845 35%, #116763);
+    color: #ffffff;
+}
+
+.etudiant-hero h1 {
+    font-size: clamp(1.5rem, 2.8vw, 2.2rem);
+    letter-spacing: -0.02em;
+    margin-bottom: 0.5rem;
+}
+
+.etudiant-hero p {
+    color: #deebf5;
+}
+
+.section-card {
+    background: #ffffff;
+    border: 1px solid #dae2ed;
+    border-radius: 16px;
+    padding: clamp(18px, 2.5vw, 28px);
+    box-shadow: 0 6px 22px #172d4708;
+}
+
+.section-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #112847;
+    margin: 0;
+}
+
+.info-subcard {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 16px 18px;
+    height: 100%;
+}
+
+.info-subcard h3 {
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #087268;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.info-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 6px;
+    font-size: 0.95rem;
+    overflow-wrap: anywhere;
+}
+
+.info-label {
+    color: #52657c;
+    font-weight: 600;
+}
+
+.progress-iit {
+    height: 12px;
+    background-color: #e4edf5;
+    border-radius: 999px;
+}
+
+.progress-iit .progress-bar {
+    background: linear-gradient(90deg, #09695f, #1a9b8b);
+    border-radius: 999px;
+}
+
+/* Frise des étapes */
+.etapes-timeline {
+    position: relative;
+    list-style: none;
+    margin: 0;
+    padding: 4px 0 0 0;
+}
+
+.etapes-timeline::before {
+    content: "";
+    position: absolute;
+    left: 19px;
+    top: 12px;
+    bottom: 12px;
+    width: 2px;
+    background: #cbd8e6;
+}
+
+.etape-item {
+    position: relative;
+    padding-left: 56px;
+    padding-bottom: 20px;
+}
+
+.etape-item:last-child {
+    padding-bottom: 0;
+}
+
+.etape-marker {
+    position: absolute;
+    left: 4px;
+    top: 2px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.85rem;
+    border: 2px solid #cbd8e6;
+    background: #ffffff;
+    color: #334e66;
+}
+
+.etape-item.is-validee .etape-marker {
+    background: #09695f;
+    border-color: #09695f;
+    color: #ffffff;
+}
+
+.etape-item.is-declaree .etape-marker {
+    background: #0d6efd;
+    border-color: #0d6efd;
+    color: #ffffff;
+}
+
+.etape-item.is-rejetee .etape-marker {
+    background: #b4233b;
+    border-color: #b4233b;
+    color: #ffffff;
+}
+
+.etape-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 14px 16px;
+    background: #fcfdff;
+}
+
+.reunion-card,
+.observation-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 16px;
+    background: #fcfdff;
+    overflow-wrap: anywhere;
+}
+
+.observation-card.is-recommandation {
+    border-left: 4px solid #09695f;
+}
+
+.observation-card.is-observation {
+    border-left: 4px solid #1d4e89;
+}
+
+.etudiant-btn-outline {
+    background: transparent;
+    border: 1px solid #93f2d5;
+    color: #ffffff;
+    border-radius: 9px;
+    padding: 7px 14px;
+    font-size: 0.92rem;
+    font-weight: 600;
+}
+
+.etudiant-btn-outline:hover,
+.etudiant-btn-outline:focus-visible {
+    background: #1a4b63;
+    border-color: #83ebcf;
+    color: #ffffff;
+}
+
+.etudiant-btn-logout {
+    background: #ffffff1a;
+    border: 1px solid #ffffff55;
+    color: #ffffff;
+    border-radius: 9px;
+    padding: 7px 14px;
+    font-size: 0.92rem;
+    font-weight: 600;
+}
+
+.etudiant-btn-logout:hover,
+.etudiant-btn-logout:focus-visible {
+    background: #9d2439;
+    border-color: #9d2439;
+    color: #ffffff;
+}
+
+.empty-state {
+    border: 1px dashed #c7d5e4;
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    color: #52657c;
+    background: #f8fafc;
+}
+
+.etudiant-footer {
+    border-top: 1px solid #dbe3eb;
+    padding: 18px 24px;
+    text-align: center;
+    color: #52657c;
+    font-size: 0.9rem;
+    background: #ffffff;
+}
+
+.badge-statut {
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.4em 0.75em;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.badge-teal {
+    background-color: #def8ef;
+    color: #096554;
+}
+
+.badge-navy {
+    background-color: #e6eef7;
+    color: #112847;
+}
+
+.badge-amber {
+    background-color: #fff3cd;
+    color: #7a5200;
+}
+
+.badge-rose {
+    background-color: #fde8ec;
+    color: #9d2439;
+}
+
+.badge-slate {
+    background-color: #edf1f5;
+    color: #4a5d73;
+}
+
+.badge-blue {
+    background-color: #e3f0ff;
+    color: #0b4f9e;
+}
+
+@media (max-width: 767px) {
+    .etudiant-topbar-inner {
+        flex-direction: column;
+        align-items: flex-start !important;
+        gap: 12px;
+    }
+
+    .etapes-timeline::before {
+        left: 15px;
+    }
+
+    .etape-item {
+        padding-left: 44px;
+    }
+
+    .etape-marker {
+        left: 0;
+        width: 28px;
+        height: 28px;
+        font-size: 0.78rem;
+    }
+}
