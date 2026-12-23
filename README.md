@@ -86,9 +86,10 @@ src/main/java/tn/iit/stages/
 └── config/              données de démo, OpenAPI
 
 src/main/resources/
-├── templates/           layout/, admin/, enseignant/, error/, login.html
-├── static/etudiant/     front CSR (index.html, api.js, app.js)
-└── application.yml
+├── templates/           layout.html, admin/, enseignant/, error/, login.html
+├── static/etudiant/     front CSR (index.html, styles.css, api.js, forms.js, app.js)
+├── static/css/          styles partagés (stages.css, statistiques.css)
+└── application.yml      + application-dev.yml, application-test.yml
 ```
 
 ---
@@ -115,7 +116,7 @@ Chaque sprint est une [milestone GitHub](https://github.com/AmriWissal/gestion-s
 | [Sprint 3](https://github.com/AmriWissal/gestion-stages-spring-boot/milestone/4) | Espace étudiant (CSR), statistiques et demande de réunion | 22/01/2027 | 10 |
 | [Sprint 4](https://github.com/AmriWissal/gestion-stages-spring-boot/milestone/5) | Tests, Docker, rapport, vidéo et livraison `v1.0.0` | 05/02/2027 | 9 |
 
-**État au 30/11/2026 :** 47 tickets ouverts, 0 terminé. #1 (cahier des charges) et #2 (cas d'utilisation, PR #45) sont en revue. L'état à jour est dans le [tableau des sprints](https://github.com/users/AmriWissal/projects/1).
+**État :** le socle, les espaces SSR (admin/enseignant), l'API REST, le front CSR étudiant, la demande de réunion (#47–#49), Docker (#36) et les tests automatisés (#28, #37–#39) sont intégrés sur `develop`. Le suivi à jour est dans le [tableau des sprints](https://github.com/users/AmriWissal/projects/1).
 
 ---
 
@@ -238,48 +239,131 @@ Les détails (commits, Pull Requests, fusion vers `main`, définition de « term
 |---|---|---|
 | Cahier des charges | [docs/cahier-des-charges.md](docs/cahier-des-charges.md) | #1 |
 | Diagrammes UML (sources draw.io `.drawio` + export PNG, commentés) | `docs/uml/` | #2 à #8 |
-| Contrat de l'API REST | `docs/api.md` + Swagger UI (`/swagger-ui.html`) | #6, #20 |
-| Rapport (15 à 20 pages, 6 parties) | parties 2 et 6 dans `docs/rapport/`, puis dépôt sur la plateforme du cours | #40, #41, #42 |
+| Contrat de l'API REST | [docs/api.md](docs/api.md) + Swagger UI (`/swagger-ui.html`) | #6, #20, #27, #30, #48 |
+| Recette finale (checklist E2E) | [docs/recette-finale.md](docs/recette-finale.md) | #43 |
+| Rapport (6 parties) | [Partie 1](docs/rapport/partie-1-cahier-des-charges.md) · [Partie 2](docs/rapport/partie-2-architecture.md) · Partie 3 (#41) · [Partie 4](docs/rapport/partie-4-realisation-technique.md) · [Partie 5](docs/rapport/partie-5-collaboration.md) · [Partie 6](docs/rapport/partie-6-tests-deploiement.md) | #40, #41, #42 |
 | Vidéo de présentation | dépôt sur la plateforme du cours | #44 |
 | Code source | ce dépôt, tag `v1.0.0` sur `main` | #43 |
 
 ---
 
+## Aperçu visuel
+
+### Architecture (diagrammes existants)
+
+![Diagramme de composants](docs/uml/composants.png)
+
+*Autres diagrammes disponibles dans `docs/uml/` : [`cas-utilisation.png`](docs/uml/cas-utilisation.png), [`classes-domaine.png`](docs/uml/classes-domaine.png), [`classes-presentation.png`](docs/uml/classes-presentation.png), [`paquetages.png`](docs/uml/paquetages.png), [`sequence-ssr.png`](docs/uml/sequence-ssr.png).*
+
+### Captures d'écran de l'application
+
+*(Captures à ajouter dans `docs/screenshots/` lors de la recette finale — aucun lien mort n'est inséré tant que les fichiers ne sont pas présents.)*
+
+- `docs/screenshots/login.png` — Page de connexion (`/login`)
+- `docs/screenshots/admin-tableau-de-bord.png` — Tableau de bord et statistiques administrateur (`/admin/statistiques`)
+- `docs/screenshots/enseignant-demandes-reunion.png` — Espace enseignant : suivi et demandes de réunion (`/enseignant`)
+- `docs/screenshots/etudiant-csr-dashboard.png` — Espace étudiant CSR (`/etudiant/index.html`)
+- `docs/screenshots/swagger-ui.png` — Documentation interactive Swagger UI (`/swagger-ui.html`)
+
+---
+
 ## Lancer le projet
 
-### Avec Docker
+### Prérequis
 
-Prérequis : Docker Desktop démarré.
+| Outil | Pour Docker | Pour développement local |
+|---|---|---|
+| Git | Requis | Requis |
+| Docker Desktop / Docker Compose | Requis (`docker compose` v2) | Non requis (avec profil `test,demo`) |
+| JDK 21 (`JAVA_HOME`) | Non requis | Requis |
+| Maven | Non requis | Inclus via le wrapper (`./mvnw` / `.\mvnw.cmd`) |
+| MySQL 8.x | Fourni par Compose (réseau interne) | Requis uniquement pour le profil `dev` |
 
-```bash
+**Ports à libérer sur la machine hôte :** `8080` pour l'application (surchargeable via `APP_PORT`), et `3306` uniquement si vous utilisez un MySQL local hors Docker.
+
+### 1. Lancement rapide avec Docker (recommandé)
+
+```powershell
 git clone https://github.com/AmriWissal/gestion-stages-spring-boot.git
 cd gestion-stages-spring-boot
-docker compose up --build
 ```
 
-`docker compose down` arrête l'application et garde les données. Pour changer un mot de passe ou le port, copier `.env.example` en `.env`.
+*(Optionnel)* Copier le modèle de variables d'environnement pour personnaliser le port ou les mots de passe :
 
-### Sans Docker
+- **Windows (PowerShell) :**
+  ```powershell
+  Copy-Item .env.example .env
+  ```
+- **Linux / macOS (Bash) :**
+  ```bash
+  cp .env.example .env
+  ```
 
-Prérequis : un JDK 21 (`JAVA_HOME`). Maven n'est pas nécessaire. Sous Linux et macOS, remplacer `.\mvnw.cmd` par `./mvnw`.
+Construire et démarrer les services (`app` et `db` MySQL 8.4) :
+
+```powershell
+docker compose up --build -d
+docker compose logs -f app
+```
+
+L'application démarre une fois que le `healthcheck` MySQL est sain (`service_healthy`). Elle est ensuite accessible sur `http://localhost:8080`.
+
+| Action | Commande |
+|---|---|
+| Arrêter en conservant la base | `docker compose down` |
+| Repartir de zéro (**supprime le volume `donnees-mysql`**) | `docker compose down -v` |
+| Consulter les journaux | `docker compose logs -f` |
+| Vérifier la syntaxe Compose | `docker compose config -q` |
+
+**Dépannage rapide :**
+
+| Symptôme | Cause probable | Solution |
+|---|---|---|
+| Port `8080` déjà occupé | Un autre serveur écoute sur `8080` | Définir `APP_PORT=8081` dans `.env` puis relancer `docker compose up -d` |
+| Erreur de connexion au daemon Docker | Docker Desktop non démarré | Lancer Docker Desktop et attendre qu'il soit prêt |
+| L'application met ~30–60 s à répondre | Attente du `healthcheck` MySQL et initialisation Hibernate | Suivre `docker compose logs -f app` jusqu'à `Started StagesApplication` |
+
+### 2. Lancement local sans Docker (développement)
+
+Sous Linux/macOS, remplacer `.\mvnw.cmd` par `./mvnw`.
 
 | Besoin | Commande |
 |---|---|
-| Base en mémoire, sans installation (données perdues à l'arrêt) | `.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=test,demo"` |
-| MySQL local, sur le port 3306 | `.\mvnw.cmd spring-boot:run` |
-| Tests et couverture | `.\mvnw.cmd verify` |
+| Base H2 en mémoire + données de démo (sans MySQL) | `.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=test,demo"` |
+| Profil `dev` (MySQL local sur `localhost:3306`, utilisateur `root` sans mot de passe) | `.\mvnw.cmd spring-boot:run` |
+| Vérification complète (tests + rapport & seuil JaCoCo ≥ 70 %) | `.\mvnw.cmd -B verify` |
 
-Le profil `dev` utilise MySQL avec le compte `root` sans mot de passe. Les variables `DB_URL`, `DB_USERNAME` et `DB_PASSWORD` permettent de changer ces valeurs.
+Le profil `dev` accepte les variables `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` et `DEMO_PASSWORD`. Le rapport de couverture JaCoCo est généré dans `target/site/jacoco/index.html`. *(La console H2 n'est pas activée.)*
+
+### URL d'accès rapides
+
+| Interface | URL | Accès |
+|---|---|---|
+| Redirection selon le rôle | `http://localhost:8080/` | Connecté (sinon `/login`) |
+| Page de connexion | `http://localhost:8080/login` | Public |
+| Espace Administrateur (SSR) | `http://localhost:8080/admin` | `ROLE_ADMIN` |
+| Espace Enseignant (SSR) | `http://localhost:8080/enseignant` | `ROLE_ENSEIGNANT` |
+| Espace Étudiant (CSR) | `http://localhost:8080/etudiant/index.html` | `ROLE_ETUDIANT` |
+| Swagger UI (OpenAPI) | `http://localhost:8080/swagger-ui.html` | Public |
+| Spécification OpenAPI JSON | `http://localhost:8080/v3/api-docs` | Public |
 
 ### Comptes de démonstration
 
-L'application s'ouvre sur `http://localhost:8080`. Mot de passe de tous les comptes : `Demo2026!`
+> **Usage local uniquement** : ces comptes fictifs sont créés une seule fois au premier démarrage par [`DonneesDemo.java`](src/main/java/tn/iit/stages/config/DonneesDemo.java) avec les profils `dev` et `demo`. Mot de passe par défaut de tous les comptes : **`Demo2026!`** (modifiable via `DEMO_PASSWORD`).
 
-| Rôle | Identifiant | À voir |
-|---|---|---|
-| Administrateur | `admin@iit.tn` | Dossiers, stages, affectations, statistiques |
-| Enseignant | `sami.karray@iit.tn` | Trois stages, une étape à valider, une demande de réunion |
-| Enseignant | `nadia.jaziri@iit.tn` | Trois stages, dont un annulé |
-| Étudiant | `ines.haddad@iit.tn` | Stage complet (interface prévue par les tickets #27 et #31) |
+| Rôle | Identifiant (e-mail) | Page d'arrivée | Scénario de démonstration |
+|---|---|---|---|
+| `ADMIN` | `admin@iit.tn` | `/admin` | Gestion complète, affectations, statistiques (7 stages, 4 entreprises) |
+| `ENSEIGNANT` | `sami.karray@iit.tn` | `/enseignant` | 3 stages encadrés, 1 étape à valider, 1 demande de réunion en attente |
+| `ENSEIGNANT` | `nadia.jaziri@iit.tn` | `/enseignant` | 3 stages encadrés (dont 1 annulé) |
+| `ENSEIGNANT` | `hatem.zouari@iit.tn` | `/enseignant` | Aucun stage affecté (test de l'état vide) |
+| `ETUDIANT` | `ines.haddad@iit.tn` | `/etudiant/index.html` | Stage complet (`EN_COURS`, étapes, réunions dont 1 `DEMANDEE`, observations, livrable) |
+| `ETUDIANT` | `omar.trabelsi@iit.tn` | `/etudiant/index.html` | Stage `EN_COURS` (utile pour tester l'isolation inter-étudiants / `403`) |
+| `ETUDIANT` | `amal.rekik@iit.tn` | `/etudiant/index.html` | Stage `EN_ATTENTE_AFFECTATION` (`encadrant: null`) |
+| `ETUDIANT` | `mehdi.fourati@iit.tn` | `/etudiant/index.html` | **Aucun stage** (utile pour tester l'état `404`) |
 
-Ces comptes sont fictifs. Ils sont créés une seule fois, avec les profils `dev` et `demo`.
+*(Autres étudiants créés par `DonneesDemo.java` avec le même mot de passe : `salma.gharbi@iit.tn`, `youssef.mejri@iit.tn`, `karim.louati@iit.tn`, `rania.chaabane@iit.tn`.)*
+
+### Notes de version / Livraison
+
+La livraison finale suit le workflow décrit dans [DEVELOP.md](DEVELOP.md) : fusion des branches `feature/*` et `fix/*` dans `develop` par Pull Request relue, puis ouverture d'une PR `develop` → `main` (*merge commit*) et création du tag annoté **`v1.0.0`** sur `main` après exécution complète de la [recette finale](docs/recette-finale.md).
