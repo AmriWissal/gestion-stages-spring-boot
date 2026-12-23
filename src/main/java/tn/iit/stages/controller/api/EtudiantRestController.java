@@ -27,6 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import tn.iit.stages.config.OpenApiConfig;
 import tn.iit.stages.dto.request.AvancementRequest;
+import tn.iit.stages.dto.request.DemandeReunionRequest;
 import tn.iit.stages.dto.request.LivrableRequest;
 import tn.iit.stages.dto.response.AvancementDTO;
 import tn.iit.stages.dto.response.EtapeDTO;
@@ -39,6 +40,7 @@ import tn.iit.stages.service.AvancementService;
 import tn.iit.stages.service.EtudiantService;
 import tn.iit.stages.service.LivrableService;
 import tn.iit.stages.service.StageService;
+import tn.iit.stages.service.SuiviService;
 
 /**
  * API REST de l'espace étudiant (front CSR).
@@ -55,6 +57,7 @@ public class EtudiantRestController {
     private final StageService stageService;
     private final AvancementService avancementService;
     private final LivrableService livrableService;
+    private final SuiviService suiviService;
 
     @Operation(
             summary = "Consulter le profil de l'étudiant connecté",
@@ -163,7 +166,8 @@ public class EtudiantRestController {
 
     @Operation(
             summary = "Lister les réunions du stage de l'étudiant connecté",
-            description = "Retourne les réunions et demandes de réunion par ordre chronologique. "
+            description = "Retourne toutes les réunions et demandes de réunion (statuts DEMANDEE, "
+                    + "PLANIFIEE, TENUE, ANNULEE, REFUSEE avec motifRefus) par ordre chronologique. "
                     + "Renvoie une liste vide si aucune réunion n'existe.")
     @ApiResponses({
             @ApiResponse(
@@ -444,6 +448,65 @@ public class EtudiantRestController {
             @Valid @RequestBody AvancementRequest request,
             Principal principal) {
         AvancementDTO created = avancementService.declarer(livrableId, request, principal.getName());
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest()
+                .path("/{id}")
+                .buildAndExpand(created.id())
+                .toUri();
+        return ResponseEntity.created(location).body(created);
+    }
+
+    // ------------------------------------------------------------------ #48 : Demande de réunion
+
+    @Operation(
+            summary = "Demander une réunion à l'encadrant",
+            description = "Crée une demande de réunion (statut DEMANDEE) sur le stage en cours de "
+                    + "l'étudiant connecté. Une seule demande peut être en attente à la fois.")
+    @SecurityRequirement(name = OpenApiConfig.CSRF_SCHEME)
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "201",
+                    description = "Demande de réunion créée avec succès (en-tête Location fourni)",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ReunionDTO.class))),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Données invalides, créneau passé ou stage non en cours / sans encadrant",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Authentification requise",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Accès refusé (rôle ROLE_ETUDIANT requis) ou jeton CSRF absent/invalide",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Aucun stage associé à l'étudiant",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "409",
+                    description = "Une demande de réunion est déjà en attente de réponse",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                            schema = @Schema(implementation = ProblemDetail.class)))
+    })
+    @PostMapping(
+            value = "/reunions",
+            consumes = MediaType.APPLICATION_JSON_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<ReunionDTO> demanderReunion(
+            @Valid @RequestBody DemandeReunionRequest request, Principal principal) {
+        ReunionDTO created = suiviService.demanderReunion(request, principal.getName());
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}")
                 .buildAndExpand(created.id())

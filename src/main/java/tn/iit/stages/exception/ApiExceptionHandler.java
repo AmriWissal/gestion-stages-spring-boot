@@ -108,6 +108,11 @@ public class ApiExceptionHandler {
     public ResponseEntity<ProblemDetail> handleRegleMetier(RegleMetierException ex,
             HttpServletRequest request) {
         String detail = defaultMessage(ex.getMessage(), "L'opération est refusée par une règle métier.");
+        if (ex.getRegle() == Regle.DEMANDE_DEJA_EN_ATTENTE
+                || ex.getRegle() == Regle.DEMANDE_DEJA_TRAITEE
+                || ex.getRegle() == Regle.CRENEAU_OCCUPE) {
+            return build(HttpStatus.CONFLICT, "conflict", "Conflit", detail, request, null);
+        }
         return build(
                 HttpStatus.BAD_REQUEST,
                 "business-rule",

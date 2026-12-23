@@ -45,6 +45,7 @@ import tn.iit.stages.service.AvancementService;
 import tn.iit.stages.service.EtudiantService;
 import tn.iit.stages.service.LivrableService;
 import tn.iit.stages.service.StageService;
+import tn.iit.stages.service.SuiviService;
 
 @WebMvcTest
 @ContextConfiguration(classes = {
@@ -71,6 +72,9 @@ class EtudiantRestControllerTest {
 
     @MockitoBean
     private LivrableService livrableService;
+
+    @MockitoBean
+    private SuiviService suiviService;
 
     private EtudiantProfilResponse profilExemple() {
         return new EtudiantProfilResponse(
@@ -266,7 +270,7 @@ class EtudiantRestControllerTest {
 
     @Test
     @WithMockUser(username = EMAIL, roles = "ETUDIANT")
-    void getReunionsRetourne200AvecStatutsPlanifieeEtDemandee() throws Exception {
+    void getReunionsRetourne200AvecStatutsPlanifieeDemandeeEtRefuseeAvecMotif() throws Exception {
         List<ReunionDTO> reunions = List.of(
                 new ReunionDTO(5L, 1L, "Yessine Ben Ameur", "Point sprint 2", "UML",
                         OrigineReunion.ENSEIGNANT, StatutReunion.PLANIFIEE, null, null,
@@ -274,16 +278,23 @@ class EtudiantRestControllerTest {
                 new ReunionDTO(6L, 1L, "Yessine Ben Ameur", "Aide rapport", null,
                         OrigineReunion.ETUDIANT, StatutReunion.DEMANDEE,
                         LocalDateTime.of(2027, 3, 20, 9, 0),
-                        LocalDateTime.of(2027, 3, 25, 14, 0), null, 30, null, null, null, null));
+                        LocalDateTime.of(2027, 3, 25, 14, 0), null, 30, null, null, null, null),
+                new ReunionDTO(7L, 1L, "Yessine Ben Ameur", "Revue plan", "Chapitre 1",
+                        OrigineReunion.ETUDIANT, StatutReunion.REFUSEE,
+                        LocalDateTime.of(2027, 3, 10, 9, 0),
+                        LocalDateTime.of(2027, 3, 12, 14, 0), null, 30, null, null,
+                        "Indisponible ce jour-là.", null));
         when(stageService.consulterPourEtudiant(EMAIL)).thenReturn(detailExemple(List.of(), reunions, List.of()));
 
         mvc.perform(get("/api/etudiant/stage/reunions"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$.length()").value(3))
                 .andExpect(jsonPath("$[0].statut").value("PLANIFIEE"))
                 .andExpect(jsonPath("$[0].objet").value("Point sprint 2"))
                 .andExpect(jsonPath("$[1].statut").value("DEMANDEE"))
+                .andExpect(jsonPath("$[2].statut").value("REFUSEE"))
+                .andExpect(jsonPath("$[2].motifRefus").value("Indisponible ce jour-là."))
                 .andExpect(content().string(not(containsString("motDePasse"))));
 
         verify(stageService).consulterPourEtudiant(EMAIL);
