@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<body>
+<section class="panel p-4 mb-3" th:fragment="etapes">
+  <h2>Étapes</h2>
+  <p>La progression des livrables ne valide pas automatiquement une étape.</p>
+  <p th:if="${etapesSuivi.isEmpty()}">Aucune étape définie.</p>
+  <div class="border-top py-3" th:each="e, rang : ${etapesSuivi}">
+    <div class="d-flex flex-wrap align-items-center gap-3">
+      <strong class="flex-grow-1" th:text="|${rang.count}. ${e.libelle}|"></strong>
+      <span th:if="${e.echeance != null}" th:text="|Échéance · ${#temporals.format(e.echeance,'dd/MM/yyyy')}|"></span>
+      <span th:switch="${e.statut.name()}">
+        <span th:case="'VALIDEE'" class="badge text-bg-success">Validée</span>
+        <span th:case="'DECLAREE'" class="badge text-bg-primary">Déclarée</span>
+        <span th:case="'REJETEE'" class="badge text-bg-danger">Rejetée</span>
+        <span th:case="'A_FAIRE'" class="badge text-bg-secondary">À faire</span>
+      </span>
+    </div>
+    <details class="mt-2" th:if="${e.statut.name() == 'DECLAREE'}">
+      <summary class="link-success">Valider l’étape</summary>
+      <form method="post" th:action="@{/enseignant/etapes/{id}/valider(id=${e.id})}">
+        <p class="mt-3" th:text="|Confirmer la validation de « ${e.libelle} » pour ${fiche.stage.etudiant} ?|"></p>
+        <button type="submit" name="confirmation" value="true">Confirmer la validation</button>
+      </form>
+    </details>
+  </div>
+</section>
+<section th:fragment="retour" class="panel p-4 mb-3">
+  <h2>Ajouter un retour</h2>
+  <p th:text="|Ce message sera visible par ${fiche.stage.etudiant}.|"></p>
+  <form method="post" th:action="@{/enseignant/stages/{id}/observations(id=${fiche.stage.id})}">
+    <label for="type">Type de retour</label>
+    <select class="form-select mb-3" name="type" id="type" required>
+      <option value="OBSERVATION">Observation</option>
+      <option value="RECOMMANDATION">Recommandation</option>
+    </select>
+    <label for="contenu">Message</label>
+    <textarea class="form-control mb-3" id="contenu" name="contenu" rows="4" required maxlength="4000"></textarea>
+    <button type="submit">Enregistrer le message</button>
+  </form>
+</section>
+</body></html>
