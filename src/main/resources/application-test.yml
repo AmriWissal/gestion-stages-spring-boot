@@ -1,11 +1,5 @@
 # Tests : base H2 en mémoire, recréée à chaque démarrage
 spring:
-  # Compte provisoire admin / admin, à retirer avec le ticket #15
-  security:
-    user:
-      name: admin
-      password: "$2a$10$cDYqDkPVR1avaWAwQnp45OxFYzKigQCMEkh7SK3Mz4FR35NoOLI4q"
-      roles: ADMIN
   datasource:
     url: jdbc:h2:mem:gestion_stages;MODE=MySQL;DB_CLOSE_DELAY=-1
     username: sa
