@@ -5,6 +5,9 @@ import org.springframework.stereotype.Component;
 import tn.iit.stages.dto.form.StageForm;
 import tn.iit.stages.dto.response.StageDTO;
 import tn.iit.stages.dto.response.StageDetailDTO;
+import tn.iit.stages.dto.response.StageEtudiantResponse;
+import tn.iit.stages.dto.response.StageEtudiantResponse.EncadrantResume;
+import tn.iit.stages.dto.response.StageEtudiantResponse.EntrepriseResume;
 import tn.iit.stages.model.entity.Enseignant;
 import tn.iit.stages.model.entity.Entreprise;
 import tn.iit.stages.model.entity.Etudiant;
@@ -37,6 +40,36 @@ public class StageMapper {
             stage.getReunions().stream().map(suivi::versDTO).toList(),
             stage.getObservations().stream().map(suivi::versDTO).toList(),
             stage.getLivrables().stream().map(suivi::versDTO).toList());
+    }
+
+    public StageEtudiantResponse versStageEtudiantResponse(Stage stage) {
+        Entreprise entreprise = stage.getEntreprise();
+        Enseignant encadrant = stage.getEncadrant();
+        EntrepriseResume entrepriseResume = new EntrepriseResume(
+            entreprise.getId(),
+            entreprise.getRaisonSociale(),
+            entreprise.getSecteur(),
+            entreprise.getAdresse(),
+            entreprise.getVille(),
+            entreprise.getEmailContact(),
+            entreprise.getTuteurNom());
+        EncadrantResume encadrantResume = encadrant == null ? null : new EncadrantResume(
+            encadrant.getId(),
+            encadrant.getNom(),
+            encadrant.getPrenom(),
+            encadrant.getEmail(),
+            encadrant.getDepartement(),
+            encadrant.getGrade());
+        return new StageEtudiantResponse(
+            stage.getId(),
+            stage.getSujet(),
+            stage.getDescription(),
+            stage.getDateDebut(),
+            stage.getDateFin(),
+            stage.getStatut(),
+            stage.getTauxAvancement(),
+            entrepriseResume,
+            encadrantResume);
     }
 
     /** Recopie les champs simples. L'étudiant et l'entreprise sont chargés par le service. */

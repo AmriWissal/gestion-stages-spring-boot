@@ -31,8 +31,9 @@ public class SuiviMapper {
     }
 
     public ObservationDTO versDTO(Observation observation) {
+        String auteur = observation.getAuteur() == null ? null : observation.getAuteur().getNomComplet();
         return new ObservationDTO(observation.getId(), observation.getType(), observation.getContenu(),
-            observation.getAuteur().getNomComplet(), observation.getDateCreation());
+            auteur, observation.getDateCreation());
     }
 
     public LivrableDTO versDTO(Livrable livrable) {

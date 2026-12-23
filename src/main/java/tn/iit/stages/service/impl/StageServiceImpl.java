@@ -9,6 +9,7 @@ import tn.iit.stages.dto.form.StageForm;
 import tn.iit.stages.dto.response.EtudiantDTO;
 import tn.iit.stages.dto.response.StageDTO;
 import tn.iit.stages.dto.response.StageDetailDTO;
+import tn.iit.stages.dto.response.StageEtudiantResponse;
 import tn.iit.stages.exception.Regle;
 import tn.iit.stages.exception.RegleMetierException;
 import tn.iit.stages.exception.RessourceIntrouvableException;
@@ -78,12 +79,21 @@ public class StageServiceImpl implements StageService {
 
     @Override
     public StageDetailDTO consulterPourEtudiant(String emailEtudiant) {
+        return mapper.versDetail(trouverPourEtudiant(emailEtudiant));
+    }
+
+    @Override
+    public StageEtudiantResponse consulterStagePourEtudiant(String emailEtudiant) {
+        return mapper.versStageEtudiantResponse(trouverPourEtudiant(emailEtudiant));
+    }
+
+    private Stage trouverPourEtudiant(String emailEtudiant) {
         List<Stage> historique =
             stages.findByEtudiantEmailOrderByDateDebutDescIdDesc(Emails.normaliser(emailEtudiant));
         return historique.stream().filter(Stage::estActif).findFirst()
             .or(() -> historique.stream().findFirst())
-            .map(mapper::versDetail)
-            .orElseThrow(() -> new RessourceIntrouvableException("Vous n'avez pas encore de stage."));
+            .orElseThrow(() -> new RessourceIntrouvableException(
+                "Aucun stage n'est actuellement associé à votre compte."));
     }
 
     @Override
