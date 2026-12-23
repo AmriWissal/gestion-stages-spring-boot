@@ -6,6 +6,7 @@
 <title>IIT · Gestion des stages</title>
 <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
 <link rel="stylesheet" th:href="@{/css/stages.css}">
+<link rel="stylesheet" th:if="${pageStatistiques == true}" th:href="@{/css/statistiques.css}">
 </head>
 <body>
 <aside th:fragment="menu"><div class="brand"><b>IIT</b> Portail des stages</div>
@@ -15,6 +16,7 @@
 <a th:attr="aria-current=${sectionActive == 'enseignants' ? 'page' : null}" th:href="@{/admin/enseignants}">Enseignants</a>
 <a th:attr="aria-current=${sectionActive == 'entreprises' ? 'page' : null}" th:href="@{/admin/entreprises}">Entreprises</a>
 <a th:attr="aria-current=${sectionActive == 'stages' ? 'page' : null}" th:href="@{/admin/stages}">Stages</a>
+<a th:attr="aria-current=${sectionActive == 'statistiques' ? 'page' : null}" th:href="@{/admin/statistiques}">Statistiques</a>
 </nav>
 <nav sec:authorize="hasRole('ENSEIGNANT')" aria-label="Encadrement">
 <a th:attr="aria-current=${sectionActive == null ? 'page' : null}" th:href="@{/enseignant}">Accueil · Encadrement</a>
