@@ -4,6 +4,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import tn.iit.stages.dto.form.EtudiantForm;
 import tn.iit.stages.dto.response.EtudiantDTO;
+import tn.iit.stages.dto.response.EtudiantProfilResponse;
 
 public interface EtudiantService {
 
@@ -11,6 +12,9 @@ public interface EtudiantService {
     Page<EtudiantDTO> rechercher(String terme, Pageable pagination);
 
     EtudiantDTO consulter(Long id);
+
+    /** Retourne le profil de l'étudiant authentifié à partir de son e-mail. */
+    EtudiantProfilResponse getProfilByEmail(String email);
 
     EtudiantDTO creer(EtudiantForm form);
 

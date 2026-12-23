@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.iit.stages.dto.form.EtudiantForm;
 import tn.iit.stages.dto.response.EtudiantDTO;
+import tn.iit.stages.dto.response.EtudiantProfilResponse;
 import tn.iit.stages.exception.DoublonException;
 import tn.iit.stages.exception.RegleMetierException;
 import tn.iit.stages.exception.RessourceIntrouvableException;
@@ -46,6 +47,14 @@ public class EtudiantServiceImpl implements EtudiantService {
     @Override
     public EtudiantDTO consulter(Long id) {
         return mapper.versDTO(trouver(id));
+    }
+
+    @Override
+    public EtudiantProfilResponse getProfilByEmail(String email) {
+        String normalise = Emails.normaliser(email);
+        Etudiant etudiant = etudiants.findByEmail(normalise)
+            .orElseThrow(() -> new RessourceIntrouvableException("Étudiant introuvable."));
+        return mapper.versProfilResponse(etudiant);
     }
 
     @Override

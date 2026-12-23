@@ -17,3 +17,12 @@ server:
     include-message: never
     include-exception: false
     include-binding-errors: never
+
+# Documentation OpenAPI / Swagger UI (limitée à l'API REST)
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+  packages-to-scan: tn.iit.stages.controller.api
+  paths-to-match: /api/**
