@@ -1,9 +1,20 @@
 # Configuration commune à tous les profils
+gestion:
+  # Nombre maximum de stages actifs par encadrant
+  max-stages-par-encadrant: 8
+  demo:
+    # Mot de passe des comptes de démonstration, créés avec les profils dev et demo
+    mot-de-passe: ${DEMO_PASSWORD:Demo2026!}
+
 spring:
   application:
     name: gestion-stages
   profiles:
     default: dev
+  datasource:
+    hikari:
+      # Après l'attente d'un verrou, la transaction relit les dernières valeurs enregistrées
+      transaction-isolation: TRANSACTION_READ_COMMITTED
   jpa:
     # Les vues ne reçoivent que des DTO : pas de session ouverte pendant le rendu
     open-in-view: false

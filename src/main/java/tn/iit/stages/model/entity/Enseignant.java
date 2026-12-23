@@ -28,4 +28,9 @@ public class Enseignant extends Utilisateur {
     public Enseignant() {
         super(Role.ENSEIGNANT);
     }
+
+    /** Vrai si cet enseignant est l'encadrant du stage. */
+    public boolean encadre(Stage stage) {
+        return stage.estEncadrePar(getEmail());
+    }
 }

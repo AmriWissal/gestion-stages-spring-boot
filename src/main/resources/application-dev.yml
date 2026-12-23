@@ -1,11 +1,5 @@
 # Développement : MySQL local. Les valeurs se surchargent par variables d'environnement.
 spring:
-  # Compte provisoire admin / admin, à retirer avec le ticket #15
-  security:
-    user:
-      name: admin
-      password: "$2a$10$cDYqDkPVR1avaWAwQnp45OxFYzKigQCMEkh7SK3Mz4FR35NoOLI4q"
-      roles: ADMIN
   datasource:
     url: ${DB_URL:jdbc:mysql://localhost:3306/gestion_stages?createDatabaseIfNotExist=true}
     username: ${DB_USERNAME:root}

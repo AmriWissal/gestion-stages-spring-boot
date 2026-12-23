@@ -74,12 +74,12 @@ L'application suit le patron **Modèle – Vue – Contrôleur** de Spring MVC, 
 src/main/java/tn/iit/stages/
 ├── model/entity/        Utilisateur (JOINED) → Administrateur, Enseignant, Etudiant ;
 │                        Entreprise, Stage, EtapeStage, Reunion, Observation, Avancement, Livrable
-├── model/enums/         Role, StatutStage, StatutEtape, StatutReunion, TypeObservation, TypeLivrable, Niveau
+├── model/enums/         Role, StatutStage, StatutEtape, StatutReunion, OrigineReunion, TypeObservation
 ├── repository/          interfaces JpaRepository
 ├── service/ + impl/     EtudiantService, StageService, SuiviService, AvancementService, LivrableService, StatistiqueService…
 ├── dto/                 form/ (SSR) · request/ (JSON entrant) · response/ (DTO sortants)
 ├── mapper/              entité ↔ DTO
-├── controller/web/      admin/ et enseignant/ — @Controller
+├── controller/web/      admin/ et enseignant/ — @Controller ; adapter/ relie les pages aux services
 ├── controller/api/      EtudiantRestController — @RestController
 ├── exception/           exceptions métier + GlobalExceptionHandler + ApiExceptionHandler
 ├── security/            SecurityConfig, UtilisateurDetailsService
@@ -90,8 +90,6 @@ src/main/resources/
 ├── static/etudiant/     front CSR (index.html, api.js, app.js)
 └── application.yml
 ```
-
-> Le code n'existe pas encore : la structure est mise en place par le ticket #9.
 
 ---
 
@@ -241,7 +239,7 @@ Les détails (commits, Pull Requests, fusion vers `main`, définition de « term
 | Cahier des charges | [docs/cahier-des-charges.md](docs/cahier-des-charges.md) | #1 |
 | Diagrammes UML (sources draw.io `.drawio` + export PNG, commentés) | `docs/uml/` | #2 à #8 |
 | Contrat de l'API REST | `docs/api.md` + Swagger UI (`/swagger-ui.html`) | #6, #20 |
-| Rapport (15 à 20 pages, 6 parties) | dépôt sur la plateforme du cours | #40, #41, #42 |
+| Rapport (15 à 20 pages, 6 parties) | parties 2 et 6 dans `docs/rapport/`, puis dépôt sur la plateforme du cours | #40, #41, #42 |
 | Vidéo de présentation | dépôt sur la plateforme du cours | #44 |
 | Code source | ce dépôt, tag `v1.0.0` sur `main` | #43 |
 
@@ -249,9 +247,9 @@ Les détails (commits, Pull Requests, fusion vers `main`, définition de « term
 
 ## Lancer le projet
 
-> À compléter au Sprint 4 (ticket #43), une fois le ticket #36 (Docker) terminé.
+### Avec Docker
 
-Prérequis prévus : Docker et Docker Compose (ou Java 21 + Maven + MySQL pour le développement).
+Prérequis : Docker Desktop démarré.
 
 ```bash
 git clone https://github.com/AmriWissal/gestion-stages-spring-boot.git
@@ -259,4 +257,29 @@ cd gestion-stages-spring-boot
 docker compose up --build
 ```
 
-L'application sera disponible sur `http://localhost:8080`. Les comptes de démonstration seront listés ici (ticket #13).
+`docker compose down` arrête l'application et garde les données. Pour changer un mot de passe ou le port, copier `.env.example` en `.env`.
+
+### Sans Docker
+
+Prérequis : un JDK 21 (`JAVA_HOME`). Maven n'est pas nécessaire. Sous Linux et macOS, remplacer `.\mvnw.cmd` par `./mvnw`.
+
+| Besoin | Commande |
+|---|---|
+| Base en mémoire, sans installation (données perdues à l'arrêt) | `.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=test,demo"` |
+| MySQL local, sur le port 3306 | `.\mvnw.cmd spring-boot:run` |
+| Tests et couverture | `.\mvnw.cmd verify` |
+
+Le profil `dev` utilise MySQL avec le compte `root` sans mot de passe. Les variables `DB_URL`, `DB_USERNAME` et `DB_PASSWORD` permettent de changer ces valeurs.
+
+### Comptes de démonstration
+
+L'application s'ouvre sur `http://localhost:8080`. Mot de passe de tous les comptes : `Demo2026!`
+
+| Rôle | Identifiant | À voir |
+|---|---|---|
+| Administrateur | `admin@iit.tn` | Dossiers, stages, affectations, statistiques |
+| Enseignant | `sami.karray@iit.tn` | Trois stages, une étape à valider, une demande de réunion |
+| Enseignant | `nadia.jaziri@iit.tn` | Trois stages, dont un annulé |
+| Étudiant | `ines.haddad@iit.tn` | Stage complet (interface prévue par les tickets #27 et #31) |
+
+Ces comptes sont fictifs. Ils sont créés une seule fois, avec les profils `dev` et `demo`.
