@@ -13,7 +13,11 @@ import org.springframework.web.server.ResponseStatusException;
 public class EncadrementController {
     private final Optional<EncadrementVue> service;
 
-    public EncadrementController(Optional<EncadrementVue> service) {
+    private final Optional<SuiviPedagogiqueVue> pedagogie;
+
+    public EncadrementController(Optional<EncadrementVue> service,
+            Optional<SuiviPedagogiqueVue> pedagogie) {
+        this.pedagogie = pedagogie;
         this.service = service;
     }
 
@@ -46,6 +50,7 @@ public class EncadrementController {
                 .filter(f -> f.stage().id() == id && login.equals(f.stage().encadrant()))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         model.addAttribute("fiche", fiche);
+        pedagogie.ifPresent(p -> model.addAttribute("etapesSuivi", p.etapes(id, login)));
         return "enseignant/stages/fiche";
     }
 }

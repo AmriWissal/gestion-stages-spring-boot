@@ -6,6 +6,7 @@
   <div th:replace="~{layout :: menu}"></div>
   <main class="text-break">
     <div th:replace="~{layout :: header}"></div>
+    <div th:replace="~{layout :: messages}"></div>
     <div class="chemin"><a th:href="@{/enseignant}">Encadrement</a> /
       <a th:href="@{/enseignant/stages}">Mes stagiaires</a></div>
     <section class="panel p-4 mb-3" th:with="st=${fiche.stage}">
@@ -24,7 +25,13 @@
         </div>
       </div>
     </section>
-    <div th:replace="~{enseignant/stages/blocs :: journal('Étapes', ${fiche.etapes})}"></div>
+    <div th:if="${etapesSuivi == null}">
+      <div th:replace="~{enseignant/stages/blocs :: journal('Étapes', ${fiche.etapes})}"></div>
+      <p>Le suivi pédagogique est disponible en lecture seule.</p>
+    </div>
+    <div th:if="${etapesSuivi != null}">
+      <div th:replace="~{enseignant/stages/pedagogie :: etapes}"></div>
+    </div>
     <section class="panel p-4 mb-3">
       <h2>Livrables et avancements</h2>
       <p th:if="${fiche.livrables.isEmpty()}">Aucun livrable déposé.</p>
@@ -43,6 +50,9 @@
     <div th:replace="~{enseignant/stages/blocs :: journal('Réunions', ${fiche.reunions})}"></div>
     <a class="action mb-3" th:href="@{/enseignant/reunions/{stageId}(stageId=${fiche.stage.id})}">Gérer les réunions</a>
     <div th:replace="~{enseignant/stages/blocs :: journal('Observations et recommandations', ${fiche.observations})}"></div>
+    <div th:if="${etapesSuivi != null}">
+      <div th:replace="~{enseignant/stages/pedagogie :: retour}"></div>
+    </div>
     <a th:href="@{/enseignant/stages}">Retour à mes stagiaires</a>
     <div th:replace="~{layout :: footer}"></div>
   </main>
