@@ -5,6 +5,7 @@ import tn.iit.stages.dto.form.EtudiantForm;
 import tn.iit.stages.dto.response.EtudiantDTO;
 import tn.iit.stages.model.entity.Etudiant;
 
+/** Conversions entre l'entité Etudiant, son formulaire et son DTO. */
 @Component
 public class EtudiantMapper {
 

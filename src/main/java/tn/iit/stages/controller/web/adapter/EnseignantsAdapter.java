@@ -36,13 +36,13 @@ public class EnseignantsAdapter implements EnseignantsVue {
     }
 
     @Override
-    public Resultat creer(Saisie s) {
-        return executer(() -> service.creer(versForm(s)));
+    public Resultat creer(Saisie saisie) {
+        return executer(() -> service.creer(versForm(saisie)));
     }
 
     @Override
-    public Resultat modifier(long id, Saisie s) {
-        return executer(() -> service.modifier(id, versForm(s)));
+    public Resultat modifier(long id, Saisie saisie) {
+        return executer(() -> service.modifier(id, versForm(saisie)));
     }
 
     @Override
@@ -57,6 +57,7 @@ public class EnseignantsAdapter implements EnseignantsVue {
         }
     }
 
+    /** Exécute l'opération et traduit les exceptions métier en résultat pour la page. */
     private Resultat executer(Runnable operation) {
         try {
             operation.run();
@@ -70,12 +71,16 @@ public class EnseignantsAdapter implements EnseignantsVue {
         }
     }
 
-    private EnseignantForm versForm(Saisie s) {
-        return new EnseignantForm(s.nom(), s.prenom(), s.email(), s.telephone(), s.grade(), s.specialite(), s.departement(), s.motDePasse());
+    private EnseignantForm versForm(Saisie saisie) {
+        return new EnseignantForm(
+            saisie.nom(), saisie.prenom(), saisie.email(), saisie.telephone(), saisie.grade(),
+            saisie.specialite(), saisie.departement(), saisie.motDePasse());
     }
 
-    private Fiche versFiche(EnseignantDTO d) {
+    private Fiche versFiche(EnseignantDTO dto) {
         // TODO #12 : renseigner lieAuStage quand Stage existera
-        return new Fiche(d.id(), d.nom(), d.prenom(), d.email(), d.telephone(), d.grade(), d.specialite(), d.departement(), false);
+        return new Fiche(
+            dto.id(), dto.nom(), dto.prenom(), dto.email(), dto.telephone(), dto.grade(),
+            dto.specialite(), dto.departement(), false);
     }
 }

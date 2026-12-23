@@ -36,17 +36,21 @@ public class EtudiantsAdapter implements EtudiantsVue {
     }
 
     @Override
-    public Resultat creer(Saisie s) {
-        return executer(() -> service.creer(new EtudiantForm(s.matricule(), s.nom(), s.prenom(), s.email(), null, null, null, s.motDePasse())));
+    public Resultat creer(Saisie saisie) {
+        // Téléphone, niveau et filière ne sont pas encore demandés par la page
+        return executer(() -> service.creer(new EtudiantForm(
+            saisie.matricule(), saisie.nom(), saisie.prenom(), saisie.email(),
+            null, null, null, saisie.motDePasse())));
     }
 
     @Override
-    public Resultat modifier(long id, Saisie s) {
+    public Resultat modifier(long id, Saisie saisie) {
         return executer(() -> {
             // La page n'affiche pas ces trois champs : on garde leur valeur actuelle
             EtudiantDTO actuel = service.consulter(id);
-            service.modifier(id, new EtudiantForm(s.matricule(), s.nom(), s.prenom(), s.email(),
-                actuel.telephone(), actuel.niveau(), actuel.filiere(), s.motDePasse()));
+            service.modifier(id, new EtudiantForm(
+                saisie.matricule(), saisie.nom(), saisie.prenom(), saisie.email(),
+                actuel.telephone(), actuel.niveau(), actuel.filiere(), saisie.motDePasse()));
         });
     }
 
@@ -55,6 +59,7 @@ public class EtudiantsAdapter implements EtudiantsVue {
         return executer(() -> service.supprimer(id));
     }
 
+    /** Exécute l'opération et traduit les exceptions métier en résultat pour la page. */
     private Resultat executer(Runnable operation) {
         try {
             operation.run();
@@ -68,7 +73,7 @@ public class EtudiantsAdapter implements EtudiantsVue {
         }
     }
 
-    private Fiche versFiche(EtudiantDTO d) {
-        return new Fiche(d.id(), d.matricule(), d.nom(), d.prenom(), d.email());
+    private Fiche versFiche(EtudiantDTO dto) {
+        return new Fiche(dto.id(), dto.matricule(), dto.nom(), dto.prenom(), dto.email());
     }
 }

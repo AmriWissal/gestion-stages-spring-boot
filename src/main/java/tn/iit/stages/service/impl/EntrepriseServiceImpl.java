@@ -19,11 +19,13 @@ import tn.iit.stages.model.entity.Entreprise;
 import tn.iit.stages.repository.EntrepriseRepository;
 import tn.iit.stages.service.EntrepriseService;
 
+/** Règles de gestion des entreprises : unicité et suppression contrôlée. */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class EntrepriseServiceImpl implements EntrepriseService {
 
+    /** Tri par défaut : sans lui, une même ligne pourrait apparaître sur deux pages. */
     private static final Sort TRI = Sort.by("raisonSociale", "id");
 
     private final EntrepriseRepository entreprises;
@@ -31,9 +33,10 @@ public class EntrepriseServiceImpl implements EntrepriseService {
 
     @Override
     public Page<EntrepriseDTO> rechercher(String terme, Pageable pagination) {
-        Pageable triee = PageRequest.of(pagination.getPageNumber(), pagination.getPageSize(),
+        String recherche = terme == null ? "" : terme.strip();
+        Pageable paginationTriee = PageRequest.of(pagination.getPageNumber(), pagination.getPageSize(),
             pagination.getSortOr(TRI));
-        return entreprises.rechercher(terme == null ? "" : terme.strip(), triee).map(mapper::versDTO);
+        return entreprises.rechercher(recherche, paginationTriee).map(mapper::versDTO);
     }
 
     @Override
@@ -44,10 +47,8 @@ public class EntrepriseServiceImpl implements EntrepriseService {
     @Override
     @Transactional
     public EntrepriseDTO creer(EntrepriseForm form) {
-        String email = Emails.normaliser(form.emailContact());
-        if (entreprises.existsByEmailContact(email)) {
-            throw emailPris();
-        }
+        verifierEmailLibre(form.emailContact(), null);
+
         Entreprise entreprise = new Entreprise();
         mapper.appliquer(form, entreprise);
         return mapper.versDTO(entreprises.saveAndFlush(entreprise));
@@ -57,10 +58,9 @@ public class EntrepriseServiceImpl implements EntrepriseService {
     @Transactional
     public EntrepriseDTO modifier(Long id, EntrepriseForm form) {
         Entreprise entreprise = trouver(id);
-        String email = Emails.normaliser(form.emailContact());
-        if (entreprises.existsByEmailContactAndIdNot(email, id)) {
-            throw emailPris();
-        }
+        // Contrôles avant toute modification : Hibernate enregistrerait sinon l'entité trop tôt
+        verifierEmailLibre(form.emailContact(), id);
+
         mapper.appliquer(form, entreprise);
         return mapper.versDTO(entreprises.saveAndFlush(entreprise));
     }
@@ -71,9 +71,10 @@ public class EntrepriseServiceImpl implements EntrepriseService {
         Entreprise entreprise = trouver(id);
         try {
             entreprises.delete(entreprise);
+            // Exécute la suppression maintenant, pour intercepter ici le refus de la base
             entreprises.flush();
         } catch (DataIntegrityViolationException ex) {
-            // La base refuse : une clé étrangère de stage pointe encore sur ce dossier
+            // Une clé étrangère pointe encore sur ce dossier
             throw new RegleMetierException("Cette entreprise est liée à un stage.");
         }
     }
@@ -83,7 +84,14 @@ public class EntrepriseServiceImpl implements EntrepriseService {
             .orElseThrow(() -> new RessourceIntrouvableException("Entreprise introuvable."));
     }
 
-    private static DoublonException emailPris() {
-        return new DoublonException("emailContact", "Cette adresse e-mail est déjà utilisée.");
+    /** Vérifie que l'e-mail est libre, parmi les entreprises. L'id est nul lors d'une création. */
+    private void verifierEmailLibre(String saisi, Long id) {
+        String email = Emails.normaliser(saisi);
+        boolean pris = id == null
+            ? entreprises.existsByEmailContact(email)
+            : entreprises.existsByEmailContactAndIdNot(email, id);
+        if (pris) {
+            throw new DoublonException("emailContact", "Cette adresse e-mail est déjà utilisée.");
+        }
     }
 }

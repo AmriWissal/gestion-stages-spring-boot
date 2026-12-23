@@ -8,8 +8,10 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import tn.iit.stages.model.entity.Etudiant;
 
+/** Accès aux données des étudiants. */
 public interface EtudiantRepository extends JpaRepository<Etudiant, Long> {
 
+    /** Cherche le terme dans le matricule, l'e-mail ou le nom complet, sans tenir compte des majuscules. */
     @Query("""
         select e from Etudiant e
         where lower(e.matricule) like lower(concat('%', :terme, '%'))
@@ -23,5 +25,6 @@ public interface EtudiantRepository extends JpaRepository<Etudiant, Long> {
 
     boolean existsByMatricule(String matricule);
 
+    /** Matricule déjà pris par un autre étudiant, lors d'une modification. */
     boolean existsByMatriculeAndIdNot(String matricule, Long id);
 }

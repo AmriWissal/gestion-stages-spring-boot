@@ -5,6 +5,7 @@ import tn.iit.stages.dto.form.EntrepriseForm;
 import tn.iit.stages.dto.response.EntrepriseDTO;
 import tn.iit.stages.model.entity.Entreprise;
 
+/** Conversions entre l'entité Entreprise, son formulaire et son DTO. */
 @Component
 public class EntrepriseMapper {
 
@@ -21,6 +22,7 @@ public class EntrepriseMapper {
             entreprise.getTuteurEmail());
     }
 
+    /** Recopie le formulaire dans l'entité. */
     public void appliquer(EntrepriseForm form, Entreprise entreprise) {
         entreprise.setRaisonSociale(form.raisonSociale().strip());
         entreprise.setSecteur(Textes.videEnNull(form.secteur()));

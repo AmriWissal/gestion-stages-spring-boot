@@ -36,13 +36,13 @@ public class EntreprisesAdapter implements EntreprisesVue {
     }
 
     @Override
-    public Resultat creer(Saisie s) {
-        return executer(() -> service.creer(versForm(s)));
+    public Resultat creer(Saisie saisie) {
+        return executer(() -> service.creer(versForm(saisie)));
     }
 
     @Override
-    public Resultat modifier(long id, Saisie s) {
-        return executer(() -> service.modifier(id, versForm(s)));
+    public Resultat modifier(long id, Saisie saisie) {
+        return executer(() -> service.modifier(id, versForm(saisie)));
     }
 
     @Override
@@ -57,6 +57,7 @@ public class EntreprisesAdapter implements EntreprisesVue {
         }
     }
 
+    /** Exécute l'opération et traduit les exceptions métier en résultat pour la page. */
     private Resultat executer(Runnable operation) {
         try {
             operation.run();
@@ -70,12 +71,16 @@ public class EntreprisesAdapter implements EntreprisesVue {
         }
     }
 
-    private EntrepriseForm versForm(Saisie s) {
-        return new EntrepriseForm(s.raisonSociale(), s.secteur(), s.adresse(), s.ville(), s.emailContact(), s.telephone(), s.tuteurNom(), s.tuteurEmail());
+    private EntrepriseForm versForm(Saisie saisie) {
+        return new EntrepriseForm(
+            saisie.raisonSociale(), saisie.secteur(), saisie.adresse(), saisie.ville(),
+            saisie.emailContact(), saisie.telephone(), saisie.tuteurNom(), saisie.tuteurEmail());
     }
 
-    private Fiche versFiche(EntrepriseDTO d) {
+    private Fiche versFiche(EntrepriseDTO dto) {
         // TODO #12 : renseigner lieAuStage quand Stage existera
-        return new Fiche(d.id(), d.raisonSociale(), d.secteur(), d.adresse(), d.ville(), d.emailContact(), d.telephone(), d.tuteurNom(), d.tuteurEmail(), false);
+        return new Fiche(
+            dto.id(), dto.raisonSociale(), dto.secteur(), dto.adresse(), dto.ville(),
+            dto.emailContact(), dto.telephone(), dto.tuteurNom(), dto.tuteurEmail(), false);
     }
 }

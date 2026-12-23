@@ -8,8 +8,10 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import tn.iit.stages.model.entity.Enseignant;
 
+/** Accès aux données des enseignants. */
 public interface EnseignantRepository extends JpaRepository<Enseignant, Long> {
 
+    /** Cherche le terme dans l'e-mail, le département ou le nom complet, sans tenir compte des majuscules. */
     @Query("""
         select e from Enseignant e
         where lower(e.email) like lower(concat('%', :terme, '%'))

@@ -21,11 +21,13 @@ import tn.iit.stages.repository.UtilisateurRepository;
 import tn.iit.stages.service.EnseignantService;
 import tn.iit.stages.service.MotDePasseService;
 
+/** Règles de gestion des enseignants : unicité, mot de passe et suppression contrôlée. */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class EnseignantServiceImpl implements EnseignantService {
 
+    /** Tri par défaut : sans lui, une même ligne pourrait apparaître sur deux pages. */
     private static final Sort TRI = Sort.by("nom", "prenom", "id");
 
     private final EnseignantRepository enseignants;
@@ -35,9 +37,10 @@ public class EnseignantServiceImpl implements EnseignantService {
 
     @Override
     public Page<EnseignantDTO> rechercher(String terme, Pageable pagination) {
-        Pageable triee = PageRequest.of(pagination.getPageNumber(), pagination.getPageSize(),
+        String recherche = terme == null ? "" : terme.strip();
+        Pageable paginationTriee = PageRequest.of(pagination.getPageNumber(), pagination.getPageSize(),
             pagination.getSortOr(TRI));
-        return enseignants.rechercher(terme == null ? "" : terme.strip(), triee).map(mapper::versDTO);
+        return enseignants.rechercher(recherche, paginationTriee).map(mapper::versDTO);
     }
 
     @Override
@@ -48,10 +51,8 @@ public class EnseignantServiceImpl implements EnseignantService {
     @Override
     @Transactional
     public EnseignantDTO creer(EnseignantForm form) {
-        String email = Emails.normaliser(form.email());
-        if (utilisateurs.existsByEmail(email)) {
-            throw emailPris();
-        }
+        verifierEmailLibre(form.email(), null);
+
         Enseignant enseignant = new Enseignant();
         mapper.appliquer(form, enseignant);
         enseignant.setMotDePasse(motsDePasse.hacher(form.motDePasse()));
@@ -62,11 +63,11 @@ public class EnseignantServiceImpl implements EnseignantService {
     @Transactional
     public EnseignantDTO modifier(Long id, EnseignantForm form) {
         Enseignant enseignant = trouver(id);
-        String email = Emails.normaliser(form.email());
-        if (utilisateurs.existsByEmailAndIdNot(email, id)) {
-            throw emailPris();
-        }
+        // Contrôles avant toute modification : Hibernate enregistrerait sinon l'entité trop tôt
+        verifierEmailLibre(form.email(), id);
+
         mapper.appliquer(form, enseignant);
+        // Un mot de passe vide signifie « garder l'ancien »
         if (form.motDePasse() != null && !form.motDePasse().isBlank()) {
             enseignant.setMotDePasse(motsDePasse.hacher(form.motDePasse()));
         }
@@ -79,9 +80,10 @@ public class EnseignantServiceImpl implements EnseignantService {
         Enseignant enseignant = trouver(id);
         try {
             enseignants.delete(enseignant);
+            // Exécute la suppression maintenant, pour intercepter ici le refus de la base
             enseignants.flush();
         } catch (DataIntegrityViolationException ex) {
-            // La base refuse : une clé étrangère de stage pointe encore sur ce dossier
+            // Une clé étrangère pointe encore sur ce dossier
             throw new RegleMetierException("Cet enseignant est lié à un stage.");
         }
     }
@@ -91,7 +93,14 @@ public class EnseignantServiceImpl implements EnseignantService {
             .orElseThrow(() -> new RessourceIntrouvableException("Enseignant introuvable."));
     }
 
-    private static DoublonException emailPris() {
-        return new DoublonException("email", "Cette adresse e-mail est déjà utilisée.");
+    /** Vérifie que l'e-mail est libre, tous rôles confondus. L'id est nul lors d'une création. */
+    private void verifierEmailLibre(String saisi, Long id) {
+        String email = Emails.normaliser(saisi);
+        boolean pris = id == null
+            ? utilisateurs.existsByEmail(email)
+            : utilisateurs.existsByEmailAndIdNot(email, id);
+        if (pris) {
+            throw new DoublonException("email", "Cette adresse e-mail est déjà utilisée.");
+        }
     }
 }
