@@ -12,19 +12,46 @@
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
 <h1>Stages</h1><a class="action" th:href="@{/admin/stages/nouveau}">+ Créer un stage</a>
 </div>
-<p th:if="${stages.isEmpty()}">Aucun stage pour le moment.</p>
+<form method="get" th:action="@{/admin/stages}" class="row gy-3 align-items-end mb-4">
+<div class="col-md-4"><label for="statut">Statut</label>
+<select class="form-select" id="statut" name="statut"><option value="">Tous les choix</option>
+<option value="EN_ATTENTE_AFFECTATION" th:selected="${f.statut == 'EN_ATTENTE_AFFECTATION'}">En attente d’affectation</option>
+<option value="EN_COURS" th:selected="${f.statut == 'EN_COURS'}">En cours</option>
+<option value="TERMINE" th:selected="${f.statut == 'TERMINE'}">Terminé</option>
+<option value="ANNULE" th:selected="${f.statut == 'ANNULE'}">Annulé</option>
+</select></div>
+<div class="col-md-4"><label for="entreprise">Entreprise</label>
+<select class="form-select" id="entreprise" name="entreprise"><option value="">Tous les choix</option>
+<option th:each="v : ${societes}" th:value="${v}" th:text="${v}" th:selected="${v == f.entreprise}"></option>
+</select></div>
+<div class="col-md-4"><label for="encadrant">Encadrant</label>
+<select class="form-select" id="encadrant" name="encadrant"><option value="">Tous les choix</option>
+<option th:each="v : ${profs}" th:value="${v}" th:text="${v}" th:selected="${v == f.encadrant}"></option>
+</select></div>
+<div class="col-12 d-flex gap-3 align-items-center"><button class="action" type="submit">Filtrer</button>
+<a th:href="@{/admin/stages}">Réinitialiser</a></div>
+</form>
+<p th:text="|Résultats · ${total}|"></p>
+<p th:if="${stages.isEmpty()}">Aucun stage trouvé.</p>
 <div class="table-responsive" th:unless="${stages.isEmpty()}">
 <table class="table align-middle"><thead><tr>
-<th>Étudiant</th><th>Stage</th><th>Période</th><th>Encadrant</th><th>Action</th>
+<th>Étudiant</th><th>Stage</th><th>Période</th><th>Encadrant</th><th>Statut</th><th>Actions</th>
 </tr></thead><tbody>
 <tr th:each="s : ${stages}">
 <td th:text="${s.etudiant}"></td>
 <td><strong th:text="${s.sujet}"></strong><br><span th:text="${s.entreprise}"></span></td>
 <td th:text="|${s.debut} → ${s.fin}|"></td>
 <td th:text="${s.encadrant ?: 'En attente'}"></td>
-<td><a th:href="@{/admin/stages/{id}/affectation(id=${s.id})}"
+<td th:text="${s.etat}"></td>
+<td><a th:href="@{/admin/stages/{id}(id=${s.id},statut=${f.statut},entreprise=${f.entreprise},encadrant=${f.encadrant},page=${page})}">Consulter</a><br>
+<a th:href="@{/admin/stages/{id}/affectation(id=${s.id})}"
  th:text="${s.encadrant == null ? 'Affecter' : 'Changer'}"></a></td>
 </tr></tbody></table></div>
+<nav class="d-flex gap-3 justify-content-center" aria-label="Pagination des stages" th:if="${pages > 1}">
+<a th:if="${page > 1}" th:href="@{/admin/stages(statut=${f.statut},entreprise=${f.entreprise},encadrant=${f.encadrant},page=${page - 1})}">← Précédente</a>
+<span th:text="|Page ${page} sur ${pages}|"></span>
+<a th:if="${page < pages}" th:href="@{/admin/stages(statut=${f.statut},entreprise=${f.entreprise},encadrant=${f.encadrant},page=${page + 1})}">Suivante →</a>
+</nav>
 </section>
 <div th:replace="~{layout :: footer}"></div>
 </main></div></body></html>

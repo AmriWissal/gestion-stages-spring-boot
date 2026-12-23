@@ -8,7 +8,24 @@ import java.util.List;
 public interface StagesVue {
     record Choix(long id, String libelle) {}
     record Ligne(long id, String sujet, String etudiant, String entreprise,
-                 LocalDate debut, LocalDate fin, String encadrant) {}
+                 LocalDate debut, LocalDate fin, String encadrant,
+                 String statut, String description) {
+        // Compatibilité avec les adaptateurs de #23. Ne pas déduire le statut des dates.
+        public Ligne(long id, String sujet, String etudiant, String entreprise,
+                     LocalDate debut, LocalDate fin, String encadrant) {
+            this(id, sujet, etudiant, entreprise, debut, fin, encadrant, null, null);
+        }
+        public String getEtat() {
+            if (statut == null || statut.isBlank()) return "Non renseigné";
+            return switch (statut) {
+                case "EN_ATTENTE_AFFECTATION" -> "En attente d’affectation";
+                case "EN_COURS" -> "En cours";
+                case "TERMINE" -> "Terminé";
+                case "ANNULE" -> "Annulé";
+                default -> statut;
+            };
+        }
+    }
     record Creation(long etudiantId, long entrepriseId, String sujet,
                     String description, LocalDate debut, LocalDate fin) {}
     enum Resultat { OK, DEJA_INSCRIT, COMPLET, INTROUVABLE }
