@@ -41,6 +41,7 @@
       </div>
     </section>
     <div th:replace="~{enseignant/stages/blocs :: journal('Réunions', ${fiche.reunions})}"></div>
+    <a class="action mb-3" th:href="@{/enseignant/reunions/{stageId}(stageId=${fiche.stage.id})}">Gérer les réunions</a>
     <div th:replace="~{enseignant/stages/blocs :: journal('Observations et recommandations', ${fiche.observations})}"></div>
     <a th:href="@{/enseignant/stages}">Retour à mes stagiaires</a>
     <div th:replace="~{layout :: footer}"></div>
