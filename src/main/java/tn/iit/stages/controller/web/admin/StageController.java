@@ -99,8 +99,8 @@ public class StageController {
             model.addAttribute("alerte", "Vérifiez les champs indiqués et les dates.");
             return formulaire(model);
         }
-        if (f.fin().isBefore(f.debut())) {
-            model.addAttribute("alerte", "La date de fin précède la date de début.");
+        if (!f.fin().isAfter(f.debut())) {
+            model.addAttribute("alerte", "La date de fin doit suivre la date de début.");
             return formulaire(model);
         }
         var resultat = dossiers().creer(new Creation(f.etudiantId(), f.entrepriseId(),

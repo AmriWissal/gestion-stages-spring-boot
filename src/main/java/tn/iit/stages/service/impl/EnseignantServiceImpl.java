@@ -1,5 +1,6 @@
 package tn.iit.stages.service.impl;
 
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
@@ -17,6 +18,7 @@ import tn.iit.stages.mapper.EnseignantMapper;
 import tn.iit.stages.model.entity.Emails;
 import tn.iit.stages.model.entity.Enseignant;
 import tn.iit.stages.repository.EnseignantRepository;
+import tn.iit.stages.repository.StageRepository;
 import tn.iit.stages.repository.UtilisateurRepository;
 import tn.iit.stages.service.EnseignantService;
 import tn.iit.stages.service.MotDePasseService;
@@ -33,6 +35,7 @@ public class EnseignantServiceImpl implements EnseignantService {
     private final EnseignantRepository enseignants;
     private final UtilisateurRepository utilisateurs;
     private final MotDePasseService motsDePasse;
+    private final StageRepository stages;
     private final EnseignantMapper mapper;
 
     @Override
@@ -41,6 +44,16 @@ public class EnseignantServiceImpl implements EnseignantService {
         Pageable paginationTriee = PageRequest.of(pagination.getPageNumber(), pagination.getPageSize(),
             pagination.getSortOr(TRI));
         return enseignants.rechercher(recherche, paginationTriee).map(mapper::versDTO);
+    }
+
+    @Override
+    public List<EnseignantDTO> lister() {
+        return enseignants.findAll(TRI).stream().map(mapper::versDTO).toList();
+    }
+
+    @Override
+    public boolean estLieAUnStage(Long id) {
+        return stages.existsByEncadrantId(id);
     }
 
     @Override

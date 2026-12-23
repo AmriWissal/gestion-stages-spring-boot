@@ -1,5 +1,6 @@
 package tn.iit.stages.service.impl;
 
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
@@ -17,6 +18,7 @@ import tn.iit.stages.mapper.EntrepriseMapper;
 import tn.iit.stages.model.entity.Emails;
 import tn.iit.stages.model.entity.Entreprise;
 import tn.iit.stages.repository.EntrepriseRepository;
+import tn.iit.stages.repository.StageRepository;
 import tn.iit.stages.service.EntrepriseService;
 
 /** Règles de gestion des entreprises : unicité et suppression contrôlée. */
@@ -29,6 +31,7 @@ public class EntrepriseServiceImpl implements EntrepriseService {
     private static final Sort TRI = Sort.by("raisonSociale", "id");
 
     private final EntrepriseRepository entreprises;
+    private final StageRepository stages;
     private final EntrepriseMapper mapper;
 
     @Override
@@ -37,6 +40,16 @@ public class EntrepriseServiceImpl implements EntrepriseService {
         Pageable paginationTriee = PageRequest.of(pagination.getPageNumber(), pagination.getPageSize(),
             pagination.getSortOr(TRI));
         return entreprises.rechercher(recherche, paginationTriee).map(mapper::versDTO);
+    }
+
+    @Override
+    public List<EntrepriseDTO> lister() {
+        return entreprises.findAll(TRI).stream().map(mapper::versDTO).toList();
+    }
+
+    @Override
+    public boolean estLieAUnStage(Long id) {
+        return stages.existsByEntrepriseId(id);
     }
 
     @Override

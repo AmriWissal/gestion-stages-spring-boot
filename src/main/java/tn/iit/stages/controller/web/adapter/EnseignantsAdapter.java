@@ -23,13 +23,14 @@ public class EnseignantsAdapter implements EnseignantsVue {
 
     @Override
     public Page<Fiche> rechercher(String terme, Pageable pagination) {
-        return service.rechercher(terme, pagination).map(this::versFiche);
+        // La liste n'affiche pas le lien avec un stage : inutile de le chercher pour chaque ligne
+        return service.rechercher(terme, pagination).map(dto -> versFiche(dto, false));
     }
 
     @Override
     public Optional<Fiche> lire(long id) {
         try {
-            return Optional.of(versFiche(service.consulter(id)));
+            return Optional.of(versFiche(service.consulter(id), service.estLieAUnStage(id)));
         } catch (RessourceIntrouvableException ex) {
             return Optional.empty();
         }
@@ -77,10 +78,9 @@ public class EnseignantsAdapter implements EnseignantsVue {
             saisie.specialite(), saisie.departement(), saisie.motDePasse());
     }
 
-    private Fiche versFiche(EnseignantDTO dto) {
-        // TODO #12 : renseigner lieAuStage quand Stage existera
+    private Fiche versFiche(EnseignantDTO dto, boolean lieAuStage) {
         return new Fiche(
             dto.id(), dto.nom(), dto.prenom(), dto.email(), dto.telephone(), dto.grade(),
-            dto.specialite(), dto.departement(), false);
+            dto.specialite(), dto.departement(), lieAuStage);
     }
 }

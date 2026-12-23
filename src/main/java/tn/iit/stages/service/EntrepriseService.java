@@ -1,5 +1,6 @@
 package tn.iit.stages.service;
 
+import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import tn.iit.stages.dto.form.EntrepriseForm;
@@ -18,4 +19,10 @@ public interface EntrepriseService {
 
     /** Refuse la suppression si l'entreprise est liée à un stage. */
     void supprimer(Long id);
+
+    /** Liste complète et triée, pour les listes de choix. */
+    List<EntrepriseDTO> lister();
+
+    /** Vrai si la suppression est impossible à cause d'un stage. */
+    boolean estLieAUnStage(Long id);
 }

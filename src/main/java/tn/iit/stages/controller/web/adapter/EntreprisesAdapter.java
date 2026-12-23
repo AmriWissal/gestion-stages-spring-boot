@@ -23,13 +23,14 @@ public class EntreprisesAdapter implements EntreprisesVue {
 
     @Override
     public Page<Fiche> rechercher(String terme, Pageable pagination) {
-        return service.rechercher(terme, pagination).map(this::versFiche);
+        // La liste n'affiche pas le lien avec un stage : inutile de le chercher pour chaque ligne
+        return service.rechercher(terme, pagination).map(dto -> versFiche(dto, false));
     }
 
     @Override
     public Optional<Fiche> lire(long id) {
         try {
-            return Optional.of(versFiche(service.consulter(id)));
+            return Optional.of(versFiche(service.consulter(id), service.estLieAUnStage(id)));
         } catch (RessourceIntrouvableException ex) {
             return Optional.empty();
         }
@@ -77,10 +78,9 @@ public class EntreprisesAdapter implements EntreprisesVue {
             saisie.emailContact(), saisie.telephone(), saisie.tuteurNom(), saisie.tuteurEmail());
     }
 
-    private Fiche versFiche(EntrepriseDTO dto) {
-        // TODO #12 : renseigner lieAuStage quand Stage existera
+    private Fiche versFiche(EntrepriseDTO dto, boolean lieAuStage) {
         return new Fiche(
             dto.id(), dto.raisonSociale(), dto.secteur(), dto.adresse(), dto.ville(),
-            dto.emailContact(), dto.telephone(), dto.tuteurNom(), dto.tuteurEmail(), false);
+            dto.emailContact(), dto.telephone(), dto.tuteurNom(), dto.tuteurEmail(), lieAuStage);
     }
 }
