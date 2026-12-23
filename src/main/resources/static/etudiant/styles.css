@@ -191,6 +191,16 @@
     overflow-wrap: anywhere;
 }
 
+.reunion-refusal-callout {
+    background: #fde8ec;
+    border: 1px solid #f5c2c7;
+    border-left: 4px solid #9d2439;
+    color: #7d192b;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 0.9rem;
+}
+
 .livrable-card.is-editing {
     border-color: #09695f;
     box-shadow: 0 0 0 3px #09695f22;

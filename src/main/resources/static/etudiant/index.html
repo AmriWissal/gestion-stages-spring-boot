@@ -226,12 +226,50 @@
             </div>
         </section>
 
-        <!-- Section 5 : Réunions de suivi -->
+        <!-- Section 5 : Réunions de suivi + Demande de réunion (#48) -->
         <section id="section-reunions" class="section-card mb-4" aria-labelledby="heading-reunions">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                 <h2 id="heading-reunions" class="section-title">Réunions de suivi</h2>
                 <span id="reunions-count" class="badge badge-statut badge-navy">0 réunion</span>
             </div>
+
+            <div id="reunion-no-encadrant" class="alert alert-info d-none mb-4" role="status">
+                Aucun encadrant n'est encore affecté à votre stage : vous pourrez demander une réunion dès qu'un enseignant vous sera attribué.
+            </div>
+
+            <div id="reunion-form-panel" class="form-panel mb-4">
+                <h3 class="h6 fw-bold mb-2">Demander une réunion</h3>
+                <div id="reunion-pending-note" class="alert alert-warning py-2 small d-none mb-3" role="status">
+                    Vous avez déjà une demande de réunion en attente de réponse de votre encadrant.
+                </div>
+                <form id="reunion-form" novalidate>
+                    <div class="alert alert-danger d-none form-general-alert" role="alert"></div>
+                    <div class="row g-3">
+                        <div class="col-12 col-md-7">
+                            <label for="reunion-objet" class="form-label fw-semibold">Objet / motif <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="reunion-objet" name="objet" maxlength="255"
+                                   placeholder="Ex. Point d'avancement sur la conception UML">
+                            <div class="invalid-feedback"></div>
+                        </div>
+                        <div class="col-12 col-md-5">
+                            <label for="reunion-creneauSouhaite" class="form-label fw-semibold">Créneau souhaité (facultatif)</label>
+                            <input type="datetime-local" class="form-control" id="reunion-creneauSouhaite" name="creneauSouhaite">
+                            <div class="form-text">Proposition indicative (doit être dans le futur).</div>
+                            <div class="invalid-feedback"></div>
+                        </div>
+                        <div class="col-12">
+                            <label for="reunion-ordreDuJour" class="form-label fw-semibold">Ordre du jour / précisions (facultatif)</label>
+                            <textarea class="form-control" id="reunion-ordreDuJour" name="ordreDuJour" rows="2"
+                                      maxlength="4000" placeholder="Points à aborder, questions bloquantes…"></textarea>
+                            <div class="invalid-feedback"></div>
+                        </div>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 mt-3">
+                        <button id="reunion-submit-btn" type="submit" class="btn btn-iit">Envoyer la demande</button>
+                    </div>
+                </form>
+            </div>
+
             <div id="reunions-body"></div>
         </section>
 

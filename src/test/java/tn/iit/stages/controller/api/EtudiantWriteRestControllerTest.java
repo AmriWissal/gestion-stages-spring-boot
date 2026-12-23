@@ -33,9 +33,11 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import tn.iit.stages.dto.request.AvancementRequest;
+import tn.iit.stages.dto.request.DemandeReunionRequest;
 import tn.iit.stages.dto.request.LivrableRequest;
 import tn.iit.stages.dto.response.AvancementDTO;
 import tn.iit.stages.dto.response.LivrableDTO;
+import tn.iit.stages.dto.response.ReunionDTO;
 import tn.iit.stages.dto.response.StageDTO;
 import tn.iit.stages.dto.response.StageDetailDTO;
 import tn.iit.stages.exception.AccesRefuseException;
@@ -43,12 +45,15 @@ import tn.iit.stages.exception.ApiExceptionHandler;
 import tn.iit.stages.exception.Regle;
 import tn.iit.stages.exception.RegleMetierException;
 import tn.iit.stages.exception.RessourceIntrouvableException;
+import tn.iit.stages.model.enums.OrigineReunion;
+import tn.iit.stages.model.enums.StatutReunion;
 import tn.iit.stages.model.enums.StatutStage;
 import tn.iit.stages.security.SecurityConfig;
 import tn.iit.stages.service.AvancementService;
 import tn.iit.stages.service.EtudiantService;
 import tn.iit.stages.service.LivrableService;
 import tn.iit.stages.service.StageService;
+import tn.iit.stages.service.SuiviService;
 
 @WebMvcTest
 @ContextConfiguration(classes = {
@@ -75,6 +80,13 @@ class EtudiantWriteRestControllerTest {
               "difficultes": "Aucune difficulté majeure."
             }
             """;
+    private static final String VALID_DEMANDE_REUNION_JSON = """
+            {
+              "objet": "Point d'avancement UML",
+              "ordreDuJour": "Validation du diagramme de séquence",
+              "creneauSouhaite": "2027-03-25T14:00:00"
+            }
+            """;
 
     @Autowired
     private MockMvc mvc;
@@ -90,6 +102,28 @@ class EtudiantWriteRestControllerTest {
 
     @MockitoBean
     private LivrableService livrableService;
+
+    @MockitoBean
+    private SuiviService suiviService;
+
+    private ReunionDTO reunionDemandeeExemple(Long id) {
+        return new ReunionDTO(
+                id,
+                1L,
+                "Yessine Ben Ameur",
+                "Point d'avancement UML",
+                "Validation du diagramme de séquence",
+                OrigineReunion.ETUDIANT,
+                StatutReunion.DEMANDEE,
+                LocalDateTime.of(2027, 3, 20, 10, 15),
+                LocalDateTime.of(2027, 3, 25, 14, 0),
+                null,
+                30,
+                null,
+                null,
+                null,
+                null);
+    }
 
     private LivrableDTO livrableExemple(Long id, String titre) {
         return new LivrableDTO(
@@ -447,6 +481,100 @@ class EtudiantWriteRestControllerTest {
         verifyNoInteractions(avancementService);
     }
 
+    // ------------------------------------------------------------------ POST /reunions (#48)
+
+    @Test
+    @WithMockUser(username = EMAIL, roles = "ETUDIANT")
+    void postReunionValideRetourne201AvecLocationEtStatutDemandee() throws Exception {
+        when(suiviService.demanderReunion(any(DemandeReunionRequest.class), eq(EMAIL)))
+                .thenReturn(reunionDemandeeExemple(12L));
+
+        mvc.perform(post("/api/etudiant/reunions")
+                        .param("etudiantId", "999")
+                        .param("stageId", "999")
+                        .param("email", "autre@iit.tn")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_DEMANDE_REUNION_JSON))
+                .andExpect(status().isCreated())
+                .andExpect(header().string("Location", endsWith("/api/etudiant/reunions/12")))
+                .andExpect(jsonPath("$.id").value(12))
+                .andExpect(jsonPath("$.statut").value("DEMANDEE"))
+                .andExpect(jsonPath("$.objet").value("Point d'avancement UML"));
+
+        verify(suiviService).demanderReunion(any(DemandeReunionRequest.class), eq(EMAIL));
+    }
+
+    @Test
+    @WithMockUser(username = EMAIL, roles = "ETUDIANT")
+    void postReunionInvalideRetourne400SansAppelerService() throws Exception {
+        mvc.perform(post("/api/etudiant/reunions")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"objet\":\"\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.errors.objet").isNotEmpty());
+
+        verifyNoInteractions(suiviService);
+    }
+
+    @Test
+    @WithMockUser(username = EMAIL, roles = "ETUDIANT")
+    void postReunionDejaEnAttenteRetourne409ProblemDetail() throws Exception {
+        when(suiviService.demanderReunion(any(DemandeReunionRequest.class), eq(EMAIL)))
+                .thenThrow(new RegleMetierException(Regle.DEMANDE_DEJA_EN_ATTENTE,
+                        "Une demande de réunion est déjà en attente."));
+
+        mvc.perform(post("/api/etudiant/reunions")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_DEMANDE_REUNION_JSON))
+                .andExpect(status().isConflict())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.detail").value("Une demande de réunion est déjà en attente."))
+                .andExpect(jsonPath("$.instance").value("/api/etudiant/reunions"));
+    }
+
+    @Test
+    @WithMockUser(username = EMAIL, roles = "ETUDIANT")
+    void postReunionSansStageOuInactifRetourne404Ou400() throws Exception {
+        when(suiviService.demanderReunion(any(DemandeReunionRequest.class), eq(EMAIL)))
+                .thenThrow(new RessourceIntrouvableException("Aucun stage n'est actuellement associé à votre compte."))
+                .thenThrow(new RegleMetierException(Regle.STATUT_INCOMPATIBLE,
+                        "Vous n'avez pas de stage en cours."));
+
+        mvc.perform(post("/api/etudiant/reunions")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_DEMANDE_REUNION_JSON))
+                .andExpect(status().isNotFound())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.status").value(404));
+
+        mvc.perform(post("/api/etudiant/reunions")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_DEMANDE_REUNION_JSON))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.status").value(400));
+    }
+
+    @Test
+    @WithMockUser(username = EMAIL, roles = "ETUDIANT")
+    void postReunionSansCsrfRetourne403() throws Exception {
+        mvc.perform(post("/api/etudiant/reunions")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_DEMANDE_REUNION_JSON))
+                .andExpect(status().isForbidden())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
+
+        verifyNoInteractions(suiviService);
+    }
+
     // ------------------------------------------------------------------ Auth & Roles
 
     @Test
@@ -469,8 +597,12 @@ class EtudiantWriteRestControllerTest {
                         .contentType(MediaType.APPLICATION_JSON).content(VALID_AVANCEMENT_JSON))
                 .andExpect(status().isUnauthorized())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
+        mvc.perform(post("/api/etudiant/reunions").with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content(VALID_DEMANDE_REUNION_JSON))
+                .andExpect(status().isUnauthorized())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
 
-        verifyNoInteractions(stageService, livrableService, avancementService);
+        verifyNoInteractions(stageService, livrableService, avancementService, suiviService);
     }
 
     @ParameterizedTest
@@ -497,7 +629,11 @@ class EtudiantWriteRestControllerTest {
                         .contentType(MediaType.APPLICATION_JSON).content(VALID_AVANCEMENT_JSON))
                 .andExpect(status().isForbidden())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
+        mvc.perform(post("/api/etudiant/reunions").with(user).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content(VALID_DEMANDE_REUNION_JSON))
+                .andExpect(status().isForbidden())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
 
-        verifyNoInteractions(stageService, livrableService, avancementService);
+        verifyNoInteractions(stageService, livrableService, avancementService, suiviService);
     }
 }

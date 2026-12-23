@@ -23,7 +23,7 @@ const STATUT_ETAPE_LABELS = {
 };
 
 const STATUT_REUNION_LABELS = {
-    DEMANDEE: { label: "Demandée", css: "badge-amber" },
+    DEMANDEE: { label: "En attente", css: "badge-amber" },
     PLANIFIEE: { label: "Planifiée", css: "badge-blue" },
     TENUE: { label: "Tenue", css: "badge-teal" },
     ANNULEE: { label: "Annulée", css: "badge-slate" },
@@ -36,8 +36,10 @@ const TYPE_OBSERVATION_LABELS = {
 };
 
 const state = {
+    hasEncadrant: false,
     etapes: [],
     livrables: [],
+    reunions: [],
     editingLivrableId: null,
     deletingLivrable: null,
     deleteModal: null
@@ -225,6 +227,9 @@ function renderStage(stage) {
 
     const encadrantBox = document.getElementById("stage-encadrant-content");
     encadrantBox.replaceChildren();
+    state.hasEncadrant = Boolean(stage.encadrant);
+    setVisible("reunion-no-encadrant", !state.hasEncadrant);
+    setVisible("reunion-form-panel", state.hasEncadrant);
     if (stage.encadrant) {
         const enc = stage.encadrant;
         const list = el("ul", "info-list");
@@ -746,20 +751,94 @@ async function refreshStageSummary() {
     }
 }
 
-// ------------------------------------------------------------------ Réunions & Observations (#31)
+// ------------------------------------------------------------------ Réunions & Observations (#31, #48)
+
+function updatePendingReunionNote() {
+    const hasPending = state.reunions.some((r) => r.statut === "DEMANDEE");
+    setVisible("reunion-pending-note", hasPending);
+}
+
+function validateReunionForm(form) {
+    let valid = true;
+    const objet = form.elements.objet.value.trim();
+    const ordreDuJour = form.elements.ordreDuJour.value.trim();
+    const creneauRaw = form.elements.creneauSouhaite.value.trim();
+
+    if (!objet) {
+        showFieldError(form, "objet", "L'objet de la réunion est obligatoire.");
+        valid = false;
+    } else if (objet.length > 255) {
+        showFieldError(form, "objet", "L'objet ne doit pas dépasser 255 caractères.");
+        valid = false;
+    }
+
+    if (ordreDuJour.length > 4000) {
+        showFieldError(form, "ordreDuJour", "L'ordre du jour ne doit pas dépasser 4000 caractères.");
+        valid = false;
+    }
+
+    if (creneauRaw) {
+        const chosen = new Date(creneauRaw);
+        if (Number.isNaN(chosen.getTime())) {
+            showFieldError(form, "creneauSouhaite", "Le format du créneau souhaité est invalide.");
+            valid = false;
+        }
+    }
+
+    return valid;
+}
+
+async function handleReunionSubmit(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const submitBtn = document.getElementById("reunion-submit-btn");
+    const defaultLabel = "Envoyer la demande";
+
+    clearFormErrors(form);
+    if (!validateReunionForm(form)) {
+        form.querySelector(".is-invalid")?.focus();
+        return;
+    }
+
+    const ordreTrimmed = form.elements.ordreDuJour.value.trim();
+    const creneauRaw = form.elements.creneauSouhaite.value.trim();
+    const payload = {
+        objet: form.elements.objet.value.trim(),
+        ordreDuJour: ordreTrimmed || null,
+        creneauSouhaite: creneauRaw ? (creneauRaw.length === 16 ? `${creneauRaw}:00` : creneauRaw) : null
+    };
+
+    setSubmitting(submitBtn, true, defaultLabel, "Envoi en cours…");
+    try {
+        await post("/api/etudiant/reunions", payload);
+        form.reset();
+        clearFormErrors(form);
+        showToast("Demande de réunion envoyée avec succès.", "success");
+        await loadSection("/api/etudiant/stage/reunions", "reunions-body", renderReunions);
+    } catch (error) {
+        if (error.status === 401) {
+            return;
+        }
+        applyApiFormErrors(form, error);
+    } finally {
+        setSubmitting(submitBtn, false, defaultLabel);
+    }
+}
 
 function renderReunions(reunions) {
     const body = document.getElementById("reunions-body");
     const countEl = document.getElementById("reunions-count");
-    countEl.textContent = pluralize(reunions.length, "réunion", "réunions");
+    state.reunions = Array.isArray(reunions) ? reunions : [];
+    updatePendingReunionNote();
+    countEl.textContent = pluralize(state.reunions.length, "réunion", "réunions");
 
-    if (!reunions.length) {
+    if (!state.reunions.length) {
         renderEmptyState(body, "Aucune réunion planifiée ou demandée pour le moment.");
         return;
     }
 
     const list = el("div", "d-grid gap-3");
-    for (const reunion of reunions) {
+    for (const reunion of state.reunions) {
         const card = el("article", "reunion-card");
         const header = el("div", "d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2");
         header.append(el("h3", "h6 fw-bold mb-0", reunion.objet || "Réunion de suivi"));
@@ -771,7 +850,8 @@ function renderReunions(reunions) {
             details.append(el("span", "", `Date : ${formatDateTime(reunion.dateHeure)} (${reunion.dureeMinutes || 30} min)`));
         } else if (reunion.creneauSouhaite) {
             details.append(el("span", "", `Créneau souhaité : ${formatDateTime(reunion.creneauSouhaite)}`));
-        } else if (reunion.dateDemande) {
+        }
+        if (reunion.dateDemande) {
             details.append(el("span", "", `Demandée le : ${formatDateTime(reunion.dateDemande)}`));
         }
         if (reunion.lieu) {
@@ -796,7 +876,13 @@ function renderReunions(reunions) {
             card.append(el("p", "small mb-0 bg-light border rounded p-2",
                 `Compte rendu : ${reunion.compteRendu}`));
         }
-        if (reunion.motifRefus) {
+        if (reunion.statut === "REFUSEE") {
+            const callout = el("div", "reunion-refusal-callout mt-2");
+            callout.setAttribute("role", "status");
+            callout.append(el("strong", "", "Motif du refus : "));
+            callout.append(el("span", "", reunion.motifRefus || "Aucun motif précisé."));
+            card.append(callout);
+        } else if (reunion.motifRefus) {
             card.append(el("p", "small text-danger fw-semibold mb-0 mt-2",
                 `Motif du refus : ${reunion.motifRefus}`));
         }
@@ -921,6 +1007,8 @@ function wireEvents() {
 
     document.getElementById("avancement-form")?.addEventListener("submit", handleAvancementSubmit);
     document.getElementById("avancement-livrableId")?.addEventListener("change", updateAvancementHint);
+
+    document.getElementById("reunion-form")?.addEventListener("submit", handleReunionSubmit);
 
     const navLinks = document.querySelectorAll(".nav-pills .nav-link");
     navLinks.forEach((link) => {

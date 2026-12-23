@@ -43,7 +43,7 @@ Documentation de référence pour l'API REST consommée par le front JavaScript 
 | `PUT` | `/api/etudiant/livrables/{id}` | `ETUDIANT` | Modifier un livrable de l'étudiant connecté (`200 OK`) | #30 |
 | `DELETE` | `/api/etudiant/livrables/{id}` | `ETUDIANT` | Supprimer un livrable de l'étudiant connecté (`204 No Content`) | #30 |
 | `POST` | `/api/etudiant/livrables/{livrableId}/avancements` | `ETUDIANT` | Déclarer un avancement sur un livrable (`201 Created`, en-tête `Location`) | #30 |
-| `POST` | `/api/etudiant/stage/reunions` *(prévu)* | `ETUDIANT` | Demander une réunion à l'encadrant | #48 |
+| `POST` | `/api/etudiant/reunions` | `ETUDIANT` | Demander une réunion à l'encadrant (`201 Created`, `409` si demande en attente) | #48 |
 
 > **Note de conception** : chaque `Avancement` étant rattaché à un `Livrable` dans le modèle domaine (#12/#29), la déclaration d'avancement est exposée sous `/api/etudiant/livrables/{livrableId}/avancements` et l'historique est inclus directement dans chaque `LivrableDTO` retourné par `GET /api/etudiant/livrables`. `AvancementService.declarerEtape` pourra être exposé si nécessaire pour le front CSR (#32).
 
@@ -150,7 +150,7 @@ Retourne la liste des étapes du stage de l'étudiant connecté, ordonnées par 
 
 ### `GET /api/etudiant/stage/reunions`
 
-Retourne la liste des réunions et demandes de réunion (incluant les statuts `DEMANDEE` et `REFUSEE`), triées par `dateHeure, id` croissant (`[]` si aucune réunion).
+Retourne la liste complète des réunions et demandes de réunion (statuts `DEMANDEE`, `PLANIFIEE`, `TENUE`, `ANNULEE`, `REFUSEE` avec `motifRefus`), triées par `dateHeure, id` croissant (`[]` si aucune réunion).
 
 - **Méthode service appelée** : `StageService.consulterPourEtudiant(principal.getName()).reunions()`
 - **DTO de réponse** : `List<ReunionDTO>`
@@ -174,6 +174,23 @@ Retourne la liste des réunions et demandes de réunion (incluant les statuts `D
     "lieu": "Salle B12",
     "lienVisio": null,
     "motifRefus": null,
+    "compteRendu": null
+  },
+  {
+    "id": 6,
+    "stageId": 1,
+    "etudiant": "Yessine Ben Ameur",
+    "objet": "Revue rapport",
+    "ordreDuJour": "Plan détaillé",
+    "origine": "ETUDIANT",
+    "statut": "REFUSEE",
+    "dateDemande": "2027-03-10T09:00:00",
+    "creneauSouhaite": "2027-03-12T14:00:00",
+    "dateHeure": null,
+    "dureeMinutes": 30,
+    "lieu": null,
+    "lienVisio": null,
+    "motifRefus": "Indisponible ce jour-là, merci de proposer la semaine suivante.",
     "compteRendu": null
   }
 ]
@@ -327,6 +344,64 @@ Déclare un avancement sur un livrable du stage en cours de l'étudiant connect�
 ```
 
 **Erreurs possibles (`application/problem+json`) :** `400` (validation / pourcentage décroissant / stage non en cours), `401`, `403` (`AccesRefuseException` si le livrable appartient à un autre étudiant, rôle ou CSRF), `404` (livrable introuvable).
+
+---
+
+### `POST /api/etudiant/reunions`
+
+Crée une demande de réunion (statut `DEMANDEE`) sur le stage en cours de l'étudiant connecté. Une seule demande peut être en attente à la fois. En-tête CSRF `X-XSRF-TOKEN` obligatoire.
+
+- **Méthode service appelée** : `SuiviService.demanderReunion(request, principal.getName())`
+- **DTO d'entrée** : `DemandeReunionRequest` (`objet` obligatoire ≤ 255 car., `ordreDuJour` facultatif ≤ 4000 car., `creneauSouhaite` facultatif — date/heure future).
+- **DTO de réponse** : `ReunionDTO`
+- **En-tête de réponse** : `Location: /api/etudiant/reunions/{id}`
+
+**Corps de requête :**
+
+```json
+{
+  "objet": "Point d'avancement sur la conception UML",
+  "ordreDuJour": "Revue des diagrammes de séquence et des questions bloquantes.",
+  "creneauSouhaite": "2027-03-25T14:00:00"
+}
+```
+
+**Réponse `201 Created` (`application/json`) :**
+
+```json
+{
+  "id": 12,
+  "stageId": 1,
+  "etudiant": "Yessine Ben Ameur",
+  "objet": "Point d'avancement sur la conception UML",
+  "ordreDuJour": "Revue des diagrammes de séquence et des questions bloquantes.",
+  "origine": "ETUDIANT",
+  "statut": "DEMANDEE",
+  "dateDemande": "2027-03-20T10:15:00",
+  "creneauSouhaite": "2027-03-25T14:00:00",
+  "dateHeure": null,
+  "dureeMinutes": 30,
+  "lieu": null,
+  "lienVisio": null,
+  "motifRefus": null,
+  "compteRendu": null
+}
+```
+
+**Erreurs possibles (`application/problem+json`) :** `400` (validation / créneau passé / stage non en cours), `401`, `403` (rôle ou CSRF), `404` (aucun stage associé), **`409 Conflict`** (règle `DEMANDE_DEJA_EN_ATTENTE`).
+
+**Exemple d'erreur `409 Conflict` (`application/problem+json`) :**
+
+```json
+{
+  "type": "https://gestion-stages.iit.tn/problems/conflict",
+  "title": "Conflit",
+  "status": 409,
+  "detail": "Une demande de réunion est déjà en attente.",
+  "instance": "/api/etudiant/reunions",
+  "timestamp": "2026-12-23T18:30:00Z"
+}
+```
 
 ---
 
