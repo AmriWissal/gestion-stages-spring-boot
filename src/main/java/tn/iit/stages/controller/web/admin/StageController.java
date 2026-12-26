@@ -29,12 +29,17 @@ public class StageController {
     }
 
     public record Formulaire(
-            @NotNull @Positive Long etudiantId,
-            @NotNull @Positive Long entrepriseId,
-            @NotBlank @Size(max=255) String sujet,
-            @Size(max=4000) String description,
-            @NotNull @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate debut,
-            @NotNull @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate fin) {}
+            @NotNull(message="Sélectionnez un étudiant.")
+            @Positive(message="Étudiant invalide.") Long etudiantId,
+            @NotNull(message="Sélectionnez une entreprise.")
+            @Positive(message="Entreprise invalide.") Long entrepriseId,
+            @NotBlank(message="Sujet obligatoire.")
+            @Size(max=255, message="Le sujet ne doit pas dépasser 255 caractères.") String sujet,
+            @Size(max=4000, message="La description ne doit pas dépasser 4 000 caractères.") String description,
+            @NotNull(message="Date de début obligatoire.")
+            @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate debut,
+            @NotNull(message="Date de fin obligatoire.")
+            @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate fin) {}
 
     private static final int TAILLE = 10;
 

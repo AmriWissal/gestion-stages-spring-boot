@@ -139,7 +139,11 @@
                 <span id="livrables-count" class="badge badge-statut badge-navy">0 livrable</span>
             </div>
 
-            <div class="form-panel mb-4">
+            <div id="livrable-not-en-cours" class="empty-state d-none mb-4" role="status">
+                Vous pourrez déposer un livrable uniquement quand votre stage est en cours.
+            </div>
+
+            <div id="livrable-form-panel" class="form-panel mb-4">
                 <h3 id="livrable-form-title" class="h6 fw-bold mb-3">Déposer un livrable</h3>
                 <form id="livrable-form" novalidate>
                     <div class="alert alert-danger d-none form-general-alert" role="alert"></div>

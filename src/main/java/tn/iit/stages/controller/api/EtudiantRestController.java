@@ -455,6 +455,51 @@ public class EtudiantRestController {
         return ResponseEntity.created(location).body(created);
     }
 
+    // ------------------------------------------------------------------ Déclaration d'une étape
+
+    @Operation(
+            summary = "Déclarer une étape terminée",
+            description = "Passe l'étape au statut DECLAREE pour que l'encadrant puisse la valider. "
+                    + "Une étape rejetée peut être déclarée de nouveau.")
+    @SecurityRequirement(name = OpenApiConfig.CSRF_SCHEME)
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Étape déclarée avec succès",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = EtapeDTO.class))),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Étape déjà déclarée ou validée, ou stage non en cours",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Authentification requise",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Étape d'un autre étudiant, rôle insuffisant ou jeton CSRF absent/invalide",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Étape introuvable",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                            schema = @Schema(implementation = ProblemDetail.class)))
+    })
+    @PostMapping(value = "/etapes/{etapeId}/declaration", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<EtapeDTO> declarerEtape(
+            @PathVariable("etapeId") Long etapeId, Principal principal) {
+        return ResponseEntity.ok(avancementService.declarerEtape(etapeId, principal.getName()));
+    }
+
     // ------------------------------------------------------------------ #48 : Demande de réunion
 
     @Operation(
