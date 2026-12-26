@@ -37,6 +37,7 @@ const TYPE_OBSERVATION_LABELS = {
 
 const state = {
     hasEncadrant: false,
+    stageEnCours: false,
     etapes: [],
     livrables: [],
     reunions: [],
@@ -207,6 +208,12 @@ function renderStage(stage) {
     statutBadgeEl.className = `badge badge-statut ${statutMeta.css}`;
     statutBadgeEl.textContent = statutMeta.label;
 
+    // Le serveur refuse toute écriture hors d'un stage en cours : la page n'affiche pas ces actions
+    state.stageEnCours = stage.statut === "EN_COURS";
+    setVisible("livrable-form-panel", state.stageEnCours);
+    setVisible("livrable-not-en-cours", !state.stageEnCours);
+    setVisible("section-avancement", state.stageEnCours);
+
     const taux = Math.max(0, Math.min(100, Number(stage.tauxAvancement) || 0));
     progressBarEl.style.width = `${taux}%`;
     progressLabelEl.textContent = `${taux} %`;
@@ -323,11 +330,34 @@ function renderEtapes(etapes) {
                 `Motif de reprise : ${etape.motifRejet}`));
         }
 
+        if (state.stageEnCours && (etape.statut === "A_FAIRE" || etape.statut === "REJETEE")) {
+            const declareBtn = el("button", "btn btn-sm btn-outline-success mt-2", "Déclarer cette étape terminée");
+            declareBtn.type = "button";
+            declareBtn.addEventListener("click", () => handleDeclarerEtape(etape, declareBtn));
+            card.append(declareBtn);
+        }
+
         item.append(card);
         timeline.append(item);
     }
 
     body.replaceChildren(timeline);
+}
+
+async function handleDeclarerEtape(etape, button) {
+    const defaultLabel = "Déclarer cette étape terminée";
+    setSubmitting(button, true, defaultLabel, "Envoi en cours…");
+    try {
+        await post(`/api/etudiant/etapes/${etape.id}/declaration`);
+        showToast("Étape déclarée. Votre encadrant peut maintenant la valider.", "success");
+        await loadSection("/api/etudiant/stage/etapes", "etapes-body", renderEtapes);
+    } catch (error) {
+        if (error.status === 401) {
+            return;
+        }
+        setSubmitting(button, false, defaultLabel);
+        showToast(error.detail || "Impossible de déclarer cette étape.", "danger");
+    }
 }
 
 // ------------------------------------------------------------------ Livrables CRUD (#32)
@@ -455,7 +485,9 @@ function renderLivrables(livrables) {
     countEl.textContent = pluralize(state.livrables.length, "livrable", "livrables");
 
     if (!state.livrables.length) {
-        renderEmptyState(body, "Aucun livrable déposé pour le moment. Utilisez le formulaire ci-dessus pour ajouter votre premier livrable.");
+        renderEmptyState(body, state.stageEnCours
+            ? "Aucun livrable déposé pour le moment. Utilisez le formulaire ci-dessus pour ajouter votre premier livrable."
+            : "Aucun livrable déposé.");
         return;
     }
 
@@ -485,7 +517,9 @@ function renderLivrables(livrables) {
         deleteBtn.addEventListener("click", () => openDeleteModal(livrable));
 
         actions.append(progressBtn, editBtn, deleteBtn);
-        header.append(actions);
+        if (state.stageEnCours) {
+            header.append(actions);
+        }
         card.append(header);
 
         const meta = el("div", "d-flex flex-wrap gap-3 small text-muted mb-2");

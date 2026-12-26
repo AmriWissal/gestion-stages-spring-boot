@@ -43,9 +43,10 @@ Documentation de référence pour l'API REST consommée par le front JavaScript 
 | `PUT` | `/api/etudiant/livrables/{id}` | `ETUDIANT` | Modifier un livrable de l'étudiant connecté (`200 OK`) | #30 |
 | `DELETE` | `/api/etudiant/livrables/{id}` | `ETUDIANT` | Supprimer un livrable de l'étudiant connecté (`204 No Content`) | #30 |
 | `POST` | `/api/etudiant/livrables/{livrableId}/avancements` | `ETUDIANT` | Déclarer un avancement sur un livrable (`201 Created`, en-tête `Location`) | #30 |
+| `POST` | `/api/etudiant/etapes/{etapeId}/declaration` | `ETUDIANT` | Déclarer une étape terminée, avant la validation de l'encadrant (`200 OK`) | #29 |
 | `POST` | `/api/etudiant/reunions` | `ETUDIANT` | Demander une réunion à l'encadrant (`201 Created`, `409` si demande en attente) | #48 |
 
-> **Note de conception** : chaque `Avancement` étant rattaché à un `Livrable` dans le modèle domaine (#12/#29), la déclaration d'avancement est exposée sous `/api/etudiant/livrables/{livrableId}/avancements` et l'historique est inclus directement dans chaque `LivrableDTO` retourné par `GET /api/etudiant/livrables`. `AvancementService.declarerEtape` pourra être exposé si nécessaire pour le front CSR (#32).
+> **Note de conception** : chaque `Avancement` étant rattaché à un `Livrable` dans le modèle domaine (#12/#29), la déclaration d'avancement est exposée sous `/api/etudiant/livrables/{livrableId}/avancements` et l'historique est inclus directement dans chaque `LivrableDTO` retourné par `GET /api/etudiant/livrables`. La déclaration d'une étape est une action séparée (`AvancementService.declarerEtape`) : déclarer un pourcentage ne déclare pas l'étape.
 
 ## Détail des endpoints
 
@@ -346,6 +347,15 @@ Déclare un avancement sur un livrable du stage en cours de l'étudiant connect�
 **Erreurs possibles (`application/problem+json`) :** `400` (validation / pourcentage décroissant / stage non en cours), `401`, `403` (`AccesRefuseException` si le livrable appartient à un autre étudiant, rôle ou CSRF), `404` (livrable introuvable).
 
 ---
+
+### `POST /api/etudiant/etapes/{etapeId}/declaration`
+
+Passe une étape `A_FAIRE` ou `REJETEE` du stage en cours au statut `DECLAREE`. L'encadrant peut ensuite la valider. Aucun corps de requête. En-tête CSRF `X-XSRF-TOKEN` obligatoire.
+
+- **Méthode service appelée** : `AvancementService.declarerEtape(etapeId, principal.getName())`
+- **DTO de réponse** : `EtapeDTO`
+
+**Erreurs possibles (`application/problem+json`)** : `400` (étape déjà déclarée ou validée, stage non en cours), `401`, `403` (étape d'un autre étudiant, rôle ou CSRF), `404` (étape introuvable).
 
 ### `POST /api/etudiant/reunions`
 

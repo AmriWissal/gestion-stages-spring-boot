@@ -28,10 +28,16 @@ public class ReunionController {
     }
 
     public record Formulaire(
-        @NotBlank @Size(max=255) String objet, @Size(max=4000) String ordreDuJour,
-        @NotNull @DateTimeFormat(pattern="yyyy-MM-dd'T'HH:mm") LocalDateTime dateHeure,
-        @NotNull @Min(1) @Max(1440) Integer dureeMinutes,
-        @Size(max=255) String lieu, @Size(max=2048) String lienVisio) {}
+        @NotBlank(message="Objet obligatoire.")
+        @Size(max=255, message="L’objet ne doit pas dépasser 255 caractères.") String objet,
+        @Size(max=4000, message="L’ordre du jour ne doit pas dépasser 4 000 caractères.") String ordreDuJour,
+        @NotNull(message="Date et heure obligatoires.")
+        @DateTimeFormat(pattern="yyyy-MM-dd'T'HH:mm") LocalDateTime dateHeure,
+        @NotNull(message="Durée obligatoire.")
+        @Min(value=1, message="La durée doit être d’au moins 1 minute.")
+        @Max(value=1440, message="La durée ne doit pas dépasser 1 440 minutes.") Integer dureeMinutes,
+        @Size(max=255, message="Le lieu ne doit pas dépasser 255 caractères.") String lieu,
+        @Size(max=2048, message="Le lien ne doit pas dépasser 2 048 caractères.") String lienVisio) {}
 
     private record Acces(String login, EncadrementVue.Resume stage, ReunionsVue service) {
         List<Reunion> reunions() {
