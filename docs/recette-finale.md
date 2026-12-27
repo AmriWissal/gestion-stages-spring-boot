@@ -57,10 +57,30 @@ Tous les statuts sont initialement **À tester** : à cocher uniquement après e
 | C-08 | Étudiant | Après refus par l'encadrant (scénario E-05), rechargement des réunions | Badge **Refusée** et encadré rouge affichant le `motifRefus` exact | [ ] À tester | |
 | C-09 | Étudiant | Simulation erreur réseau (DevTools Offline) et suppression de `JSESSIONID` | Message réseau + bouton *Réessayer* ; session expirée → redirection `/login?expired` | [ ] À tester | |
 
+## Recette des 12 endpoints REST (`/api/etudiant/**`)
+
+Vérification explicite de chacun des **12 endpoints** implémentés dans `EtudiantRestController` (référence : [`docs/api.md`](api.md)). Sur toute route protégée, un appel anonyme doit retourner **`401`** (`ProblemDetail`), un rôle `ADMIN`/`ENSEIGNANT` **`403`** (`ProblemDetail`), et une requête d'écriture sans en-tête `X-XSRF-TOKEN` **`403`** (`ProblemDetail`).
+
+| ID | Méthode & URL | Scénario (nominal / erreurs / sécurité) | Résultat attendu | Statut | Commentaire |
+|---|---|---|---|---|---|
+| R-01 | `GET /api/etudiant/profil` | Nominal (`ines.haddad@iit.tn`) + anonyme + `ADMIN` | `200 OK` JSON sans `motDePasse` ; `401` anonyme ; `403` rôle non autorisé | [ ] À tester | |
+| R-02 | `GET /api/etudiant/stage` | Nominal (`EN_COURS`), `amal.rekik@iit.tn` (`encadrant: null`), `mehdi.fourati@iit.tn` (sans stage) | `200 OK` synthèse complète ; `encadrant: null` sans erreur ; `404` `ProblemDetail` sans stage | [ ] À tester | |
+| R-03 | `GET /api/etudiant/stage/etapes` | Nominal (`ines.haddad@iit.tn`) + sans stage (`mehdi.fourati@iit.tn`) | `200 OK` tableau trié par `ordre` croissant (`[]` si vide) ; `404` sans stage | [ ] À tester | |
+| R-04 | `GET /api/etudiant/stage/reunions` | Nominal (incluant `DEMANDEE`/`PLANIFIEE`/`TENUE`/`ANNULEE`/`REFUSEE` + `motifRefus`) + sans stage | `200 OK` tableau chronologique (`[]` si vide) ; `404` sans stage | [ ] À tester | |
+| R-05 | `GET /api/etudiant/stage/observations` | Nominal (`ines.haddad@iit.tn`) + sans stage | `200 OK` tableau décroissant (`dateCreation DESC`) ; `404` sans stage | [ ] À tester | |
+| R-06 | `GET /api/etudiant/livrables` | Nominal (historique `avancements` inclus) + sans stage | `200 OK` liste des `LivrableDTO` (`[]` si aucun) ; `404` sans stage | [ ] À tester | |
+| R-07 | `POST /api/etudiant/livrables` | Valide + CSRF ; `titre` vide / URL `javascript:` ; sans CSRF ; `etapeId` d'un autre stage ; stage non `EN_COURS` | `201 Created` + en-tête `Location` ; `400` `ProblemDetail.errors` ; `403` sans CSRF ; `404` étape absente | [ ] À tester | |
+| R-08 | `PUT /api/etudiant/livrables/{id}` | Valide propriétaire + CSRF ; autre étudiant (`omar.trabelsi@iit.tn`) ; ID inconnu ; payload invalide | `200 OK` `LivrableDTO` mis à jour ; `403` autre étudiant / sans CSRF ; `404` inconnu ; `400` invalide | [ ] À tester | |
+| R-09 | `DELETE /api/etudiant/livrables/{id}` | Propriétaire + CSRF ; autre étudiant ; ID inconnu ; sans CSRF | `204 No Content` (corps vide) ; `403` autre étudiant / sans CSRF ; `404` inconnu | [ ] À tester | |
+| R-10 | `POST /api/etudiant/livrables/{livrableId}/avancements` | `%` croissant + CSRF ; `%` décroissant / `> 100` ; livrable d'un autre étudiant ; ID inconnu ; sans CSRF | `201 Created` + en-tête `Location` ; `400` recul / invalide ; `403` autre étudiant / sans CSRF ; `404` inconnu | [ ] À tester | |
+| R-11 | `POST /api/etudiant/etapes/{etapeId}/declaration` | Étape `A_FAIRE` ou `REJETEE` + CSRF (PR #85) ; étape déjà `DECLAREE`/`VALIDEE` ; autre étudiant ; ID inconnu ; sans CSRF | `200 OK` `EtapeDTO` (`statut: DECLAREE`) ; `400` déjà déclarée/validée ou stage non `EN_COURS` ; `403` autre étudiant / sans CSRF ; `404` inconnu | [ ] À tester | |
+| R-12 | `POST /api/etudiant/reunions` | Première demande + CSRF ; 2e demande tant qu'en attente ; créneau passé ; stage sans encadrant/non `EN_COURS` ; sans CSRF | `201 Created` + en-tête `Location` ; **`409 Conflict`** si déjà `DEMANDEE` ; `400` invalide ; `403` sans CSRF | [ ] À tester | |
+
 ## API, documentation et vérification automatisée
 
 | ID | Espace | Scénario | Résultat attendu | Statut | Commentaire |
 |---|---|---|---|---|---|
-| Q-01 | OpenAPI | Ouverture de `/swagger-ui.html` et `/v3/api-docs` | HTTP `200`, 11 endpoints `/api/etudiant/**` listés, contrôleurs SSR absents | [ ] À tester | |
-| Q-02 | Build / CI | Exécution de `.\mvnw.cmd -B verify` (ou `./mvnw -B verify`) | Tous les tests verts, rapport JaCoCo généré et seuil ≥ 70 % sur `service.impl` validé | [ ] À tester | |
-| Q-03 | Livraison | Captures d'écran dans `docs/screenshots/` et vérification des liens `README.md` | Aucune image manquante ni lien cassé | [ ] À tester | |
+| Q-01 | OpenAPI | Ouverture de `/swagger-ui.html` et `/v3/api-docs` | HTTP `200`, **12 endpoints** `/api/etudiant/**` listés (dont `POST /api/etudiant/etapes/{etapeId}/declaration`), contrôleurs SSR absents | [ ] À tester | |
+| Q-02 | Build / JaCoCo | Exécution de `.\mvnw.cmd -B verify` (ou `./mvnw -B verify`) | Tous les tests verts, rapport JaCoCo généré et seuil ≥ 70 % sur `service.impl` validé | [ ] À tester | |
+| Q-03 | Livraison | Captures d'écran dans `docs/screenshots/`, PNG UML exportés (`deploiement.png`, `sequence-csr-avancement.png`) et liens `README.md` | Aucune image manquante ni lien cassé | [ ] À tester | |
+| Q-04 | CI GitHub | Vérification du workflow `.github/workflows/ci.yml` sur Pull Request vers `develop` | Jobs `build-and-test` (`./mvnw -B -ntp verify`) et `docker-check` (`docker compose config -q` + `docker build`) verts | [ ] À tester | |

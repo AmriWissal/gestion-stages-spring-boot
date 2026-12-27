@@ -7,6 +7,7 @@ Documentation de référence pour l'API REST consommée par le front JavaScript 
 - **Swagger UI** : `/swagger-ui.html`
 - **Spécification OpenAPI JSON** : `/v3/api-docs`
 - **Périmètre scanné** : package `tn.iit.stages.controller.api` et chemins `/api/**` uniquement (les contrôleurs Thymeleaf SSR ne sont pas exposés).
+- **Diagramme de séquence CSR** : [`docs/uml/sequence-csr-avancement.drawio`](uml/sequence-csr-avancement.drawio) *(export PNG `sequence-csr-avancement.png` à générer depuis app.diagrams.net)*.
 
 ## Conventions générales
 
@@ -356,6 +357,8 @@ Passe une étape `A_FAIRE` ou `REJETEE` du stage en cours au statut `DECLAREE`. 
 - **DTO de réponse** : `EtapeDTO`
 
 **Erreurs possibles (`application/problem+json`)** : `400` (étape déjà déclarée ou validée, stage non en cours), `401`, `403` (étape d'un autre étudiant, rôle ou CSRF), `404` (étape introuvable).
+
+---
 
 ### `POST /api/etudiant/reunions`
 

@@ -1,0 +1,100 @@
+<mxfile host="app.diagrams.net" agent="gestion-stages-spring-boot">
+  <diagram id="deploiement-docker-compose" name="Déploiement Docker Compose">
+    <mxGraphModel dx="1420" dy="920" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1360" pageHeight="860" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Titre -->
+        <mxCell id="title" value="&lt;b style=&quot;font-size:18px;color:#0F172A;&quot;&gt;Diagramme de déploiement — Gestion des stages (Docker Compose)&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px;color:#475569;&quot;&gt;Source de vérité : Dockerfile (multi-stage) · docker-compose.yml (projet gestion-stages) · .env.example · application*.yml&lt;/span&gt;" style="text;html=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="1260" height="52" as="geometry" />
+        </mxCell>
+
+        <!-- Nœud : Poste client -->
+        <mxCell id="node-client" value="&lt;i style=&quot;font-size:11px;color:#334155;&quot;&gt;&amp;laquo;device&amp;raquo;&lt;/i&gt;&lt;br&gt;&lt;b style=&quot;font-size:14px;&quot;&gt;Poste utilisateur&lt;/b&gt;" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=14;verticalAlign=top;spacingTop=10;fillColor=#F1F5F9;strokeColor=#475569;strokeWidth=1.5;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="40" y="135" width="270" height="310" as="geometry" />
+        </mxCell>
+
+        <mxCell id="browser-box" value="&lt;i style=&quot;font-size:10px;&quot;&gt;&amp;laquo;execution environment&amp;raquo;&lt;/i&gt;&lt;br&gt;&lt;b&gt;Navigateur Web&lt;/b&gt;&lt;hr style=&quot;margin:6px 0;&quot;&gt;&lt;div style=&quot;text-align:left;font-size:11px;line-height:1.45;&quot;&gt;&lt;b&gt;• Admin / Enseignant (SSR)&lt;/b&gt;&lt;br&gt;&amp;nbsp;&amp;nbsp;HTML rendu par Thymeleaf&lt;br&gt;&lt;b&gt;• Étudiant (CSR)&lt;/b&gt;&lt;br&gt;&amp;nbsp;&amp;nbsp;/etudiant/index.html + app.js&lt;br&gt;&amp;nbsp;&amp;nbsp;api.js / forms.js (Fetch API)&lt;br&gt;&lt;b&gt;• Documentation API&lt;/b&gt;&lt;br&gt;&amp;nbsp;&amp;nbsp;/swagger-ui.html · /v3/api-docs&lt;br&gt;&lt;b&gt;• Cookies&lt;/b&gt; : JSESSIONID, XSRF-TOKEN&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;spacingTop=8;spacingLeft=8;spacingRight=8;fillColor=#E0F2FE;strokeColor=#0369A1;strokeWidth=1.2;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="62" y="205" width="218" height="218" as="geometry" />
+        </mxCell>
+
+        <!-- Nœud : Hôte Docker -->
+        <mxCell id="node-docker-host" value="&lt;i style=&quot;font-size:11px;color:#334155;&quot;&gt;&amp;laquo;execution environment&amp;raquo;&lt;/i&gt;&lt;br&gt;&lt;b style=&quot;font-size:14px;&quot;&gt;Hôte Docker — Docker Engine / Compose v2 (projet : gestion-stages)&lt;/b&gt;" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=16;verticalAlign=top;spacingTop=10;fillColor=#F8FAFC;strokeColor=#1E3A8A;strokeWidth=1.8;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="440" y="95" width="870" height="535" as="geometry" />
+        </mxCell>
+
+        <!-- Réseau interne -->
+        <mxCell id="network-interne" value="&lt;i style=&quot;font-size:10px;color:#0F766E;&quot;&gt;&amp;laquo;docker network&amp;raquo;&lt;/i&gt; &lt;b style=&quot;font-size:12px;color:#0F766E;&quot;&gt;interne&lt;/b&gt; &lt;span style=&quot;font-size:11px;color:#475569;&quot;&gt;(réseau privé bridge — la base MySQL n&amp;#39;expose aucun port vers l&amp;#39;hôte)&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingTop=8;spacingLeft=14;fillColor=#F0FDFA;strokeColor=#0F766E;strokeWidth=1.4;dashed=1;dashPattern=6 4;" vertex="1" parent="1">
+          <mxGeometry x="470" y="160" width="800" height="335" as="geometry" />
+        </mxCell>
+
+        <!-- Conteneur app -->
+        <mxCell id="container-app" value="&lt;i style=&quot;font-size:10px;color:#0369A1;&quot;&gt;&amp;laquo;container&amp;raquo;&lt;/i&gt;&lt;br&gt;&lt;b style=&quot;font-size:13px;&quot;&gt;Service app&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#334155;&quot;&gt;build: . (Dockerfile multi-stage)&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;spacingTop=8;fillColor=#DBEAFE;strokeColor=#1E40AF;strokeWidth=1.5;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="495" y="202" width="335" height="270" as="geometry" />
+        </mxCell>
+
+        <mxCell id="artifact-app" value="&lt;i style=&quot;font-size:10px;&quot;&gt;&amp;laquo;artifact&amp;raquo;&lt;/i&gt; &lt;b&gt;app.jar&lt;/b&gt; (Spring Boot 3.5.16)&lt;hr style=&quot;margin:5px 0;&quot;&gt;&lt;div style=&quot;text-align:left;font-size:11px;line-height:1.4;&quot;&gt;&lt;b&gt;Image finale :&lt;/b&gt; eclipse-temurin:21-jre-alpine&lt;br&gt;&lt;b&gt;Stage build :&lt;/b&gt; maven:3.9-eclipse-temurin-21&lt;br&gt;&lt;b&gt;Utilisateur :&lt;/b&gt; stages (non-root) · TZ=Africa/Tunis&lt;br&gt;&lt;b&gt;Port exposé :&lt;/b&gt; 8080 (${APP_PORT:-8080}:8080)&lt;br&gt;&lt;b&gt;Profil actif :&lt;/b&gt; SPRING_PROFILES_ACTIVE=dev&lt;br&gt;&lt;b&gt;Dépendance :&lt;/b&gt; depends_on: db (service_healthy)&lt;br&gt;&lt;b&gt;Healthcheck :&lt;/b&gt; wget http://localhost:8080/login&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#475569;&quot;&gt;(interval 10s, timeout 5s, start 60s, retries 5)&lt;/span&gt;&lt;br&gt;&lt;b&gt;Env :&lt;/b&gt; DB_URL, DB_USERNAME, DB_PASSWORD, DEMO_PASSWORD&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;spacingTop=6;spacingLeft=8;spacingRight=8;fillColor=#FFFFFF;strokeColor=#1E40AF;strokeWidth=1.1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="513" y="264" width="299" height="192" as="geometry" />
+        </mxCell>
+
+        <!-- Conteneur db -->
+        <mxCell id="container-db" value="&lt;i style=&quot;font-size:10px;color:#B45309;&quot;&gt;&amp;laquo;container&amp;raquo;&lt;/i&gt;&lt;br&gt;&lt;b style=&quot;font-size:13px;&quot;&gt;Service db&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#334155;&quot;&gt;image: mysql:8.4&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;spacingTop=8;fillColor=#FEF3C7;strokeColor=#B45309;strokeWidth=1.5;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="945" y="202" width="300" height="270" as="geometry" />
+        </mxCell>
+
+        <mxCell id="artifact-db" value="&lt;i style=&quot;font-size:10px;&quot;&gt;&amp;laquo;database&amp;raquo;&lt;/i&gt; &lt;b&gt;gestion_stages&lt;/b&gt; (MySQL 8.4)&lt;hr style=&quot;margin:5px 0;&quot;&gt;&lt;div style=&quot;text-align:left;font-size:11px;line-height:1.45;&quot;&gt;&lt;b&gt;Port interne :&lt;/b&gt; 3306 (non publié sur l&amp;#39;hôte)&lt;br&gt;&lt;b&gt;Fuseau horaire :&lt;/b&gt; TZ=Africa/Tunis&lt;br&gt;&lt;b&gt;Comptes :&lt;/b&gt; MYSQL_USER / MYSQL_PASSWORD&lt;br&gt;&lt;b&gt;Admin :&lt;/b&gt; MYSQL_ROOT_PASSWORD&lt;br&gt;&lt;b&gt;Healthcheck :&lt;/b&gt; mysqladmin ping -h 127.0.0.1&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#475569;&quot;&gt;(interval 5s, timeout 5s, start 30s, retries 20)&lt;/span&gt;&lt;br&gt;&lt;b&gt;Schéma :&lt;/b&gt; Hibernate ddl-auto=update&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;spacingTop=6;spacingLeft=8;spacingRight=8;fillColor=#FFFFFF;strokeColor=#B45309;strokeWidth=1.1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="963" y="264" width="264" height="192" as="geometry" />
+        </mxCell>
+
+        <!-- Volume nommé -->
+        <mxCell id="volume-mysql" value="&lt;i style=&quot;font-size:10px;color:#92400E;&quot;&gt;&amp;laquo;docker volume&amp;raquo;&lt;/i&gt;&lt;br&gt;&lt;b&gt;donnees-mysql&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#475569;&quot;&gt;monté sur /var/lib/mysql (persistant)&lt;/span&gt;" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#FDE68A;strokeColor=#B45309;strokeWidth=1.4;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="975" y="520" width="240" height="82" as="geometry" />
+        </mxCell>
+
+        <!-- Configuration .env -->
+        <mxCell id="artifact-env" value="&lt;i style=&quot;font-size:10px;color:#475569;&quot;&gt;&amp;laquo;config file&amp;raquo;&lt;/i&gt;&lt;br&gt;&lt;b&gt;.env&lt;/b&gt; &lt;span style=&quot;font-size:10px;&quot;&gt;(copié depuis .env.example, hors Git)&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#334155;&quot;&gt;APP_PORT · DB_USERNAME · DB_PASSWORD · DB_ROOT_PASSWORD · DEMO_PASSWORD&lt;/span&gt;" style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#F1F5F9;strokeColor=#475569;strokeWidth=1.2;fontColor=#0F172A;align=center;" vertex="1" parent="1">
+          <mxGeometry x="470" y="526" width="420" height="72" as="geometry" />
+        </mxCell>
+
+        <!-- Environnement hors Docker : Tests / CI -->
+        <mxCell id="node-ci" value="&lt;i style=&quot;font-size:10px;color:#166534;&quot;&gt;&amp;laquo;execution environment — hors Docker&amp;raquo;&lt;/i&gt;&lt;br&gt;&lt;b&gt;Tests automatisés &amp;amp; CI GitHub Actions&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#334155;&quot;&gt;JDK 21 · &lt;code&gt;./mvnw -B -ntp verify&lt;/code&gt; · profil &lt;b&gt;test&lt;/b&gt; (H2 en mémoire : &lt;code&gt;jdbc:h2:mem:gestion_stages;MODE=MySQL&lt;/code&gt;, ddl-auto=create-drop) · JaCoCo ≥ 70 % sur &lt;code&gt;service.impl&lt;/code&gt; · validation &lt;code&gt;docker compose config -q&lt;/code&gt; + &lt;code&gt;docker build&lt;/code&gt;&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0FDF4;strokeColor=#166534;strokeWidth=1.4;dashed=1;dashPattern=6 4;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="40" y="670" width="1270" height="86" as="geometry" />
+        </mxCell>
+
+        <!-- Légende compacte -->
+        <mxCell id="legend" value="&lt;b&gt;Légende :&lt;/b&gt;&amp;nbsp;&amp;nbsp;Trait plein = flux réseau / montage volume&amp;nbsp;&amp;nbsp;|&amp;nbsp;&amp;nbsp;Trait pointillé = injection de configuration / environnement isolé&amp;nbsp;&amp;nbsp;|&amp;nbsp;&amp;nbsp;Port hôte publié : &lt;b&gt;8080&lt;/b&gt; uniquement (MySQL inaccessible depuis l&amp;#39;extérieur)" style="text;html=1;align=left;verticalAlign=middle;strokeColor=#CBD5E1;fillColor=#F8FAFC;spacingLeft=12;fontSize=11;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="40" y="778" width="1270" height="36" as="geometry" />
+        </mxCell>
+
+        <!-- Liens -->
+        <mxCell id="edge-http" value="&lt;b&gt;HTTP : ${APP_PORT:-8080} → 8080&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;&quot;&gt;HTML SSR · JSON REST · ProblemDetail&lt;br&gt;Cookie JSESSIONID + X-XSRF-TOKEN&lt;/span&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;startArrow=block;startFill=1;strokeColor=#1E40AF;strokeWidth=1.8;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="browser-box" target="container-app">
+          <mxGeometry relative="1" y="-12" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="edge-jdbc" value="&lt;b&gt;JDBC / TCP :3306&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;&quot;&gt;db:3306/gestion_stages&lt;/span&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#B45309;strokeWidth=1.8;fontSize=10;labelBackgroundColor=#F0FDFA;" edge="1" parent="1" source="container-app" target="container-db">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="edge-volume" value="persistance" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;startArrow=block;startFill=1;strokeColor=#B45309;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="container-db" target="volume-mysql">
+          <mxGeometry relative="1" x="0.1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="edge-env-app" value="variables" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;endFill=0;dashed=1;strokeColor=#475569;strokeWidth=1.2;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="artifact-env" target="container-app">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="edge-env-db" value="identifiants DB" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;endFill=0;dashed=1;strokeColor=#475569;strokeWidth=1.2;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="artifact-env" target="container-db">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="910" y="562" />
+              <mxPoint x="910" y="450" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
