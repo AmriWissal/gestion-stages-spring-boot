@@ -18,6 +18,11 @@ spring:
   jpa:
     # Les vues ne reçoivent que des DTO : pas de session ouverte pendant le rendu
     open-in-view: false
+  web:
+    resources:
+      # Le dernier dossier sert le front étudiant en local et pendant les tests.
+      # Avec Docker, il n'est pas dans l'image : c'est le conteneur « front » qui le sert.
+      static-locations: classpath:/META-INF/resources/,classpath:/resources/,classpath:/static/,classpath:/public/,file:./front/static/
 
 # Sécurité : ne jamais exposer de traces techniques sur les pages d'erreur
 server:

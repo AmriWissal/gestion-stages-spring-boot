@@ -7,7 +7,7 @@ Tous les statuts sont initialement **À tester** : à cocher uniquement après e
 
 | ID | Espace | Scénario | Résultat attendu | Statut | Commentaire |
 |---|---|---|---|---|---|
-| D-01 | Docker | Réinitialisation `docker compose down -v` puis `docker compose up --build -d` | Les deux conteneurs (`db`, `app`) démarrent sans erreur ; `db` passe `healthy` avant `app` | [ ] À tester | |
+| D-01 | Docker | Réinitialisation `docker compose down -v` puis `docker compose up --build -d` | Les trois conteneurs (`db`, `app`, `front`) démarrent sans erreur, dans cet ordre ; chacun attend que le précédent soit `healthy` | [ ] À tester | |
 | D-02 | Docker | Lecture des journaux `docker compose logs -f app` | Message `Started StagesApplication`, aucune erreur SQL/Hibernate fatale | [ ] À tester | |
 | D-03 | Docker | Redémarrage `docker compose restart app` | Données de démonstration conservées et non dupliquées (un seul `admin@iit.tn`) | [ ] À tester | |
 
@@ -15,7 +15,7 @@ Tous les statuts sont initialement **À tester** : à cocher uniquement après e
 
 | ID | Espace | Scénario | Résultat attendu | Statut | Commentaire |
 |---|---|---|---|---|---|
-| S-01 | Sécurité | Accès anonyme à `/admin`, `/enseignant`, `/etudiant/index.html` | Redirection HTTP `302` vers `/login` | [ ] À tester | |
+| S-01 | Sécurité | Accès anonyme à `/admin`, `/enseignant`, `/etudiant/index.html` | Redirection HTTP `302` vers `/login` (avec Docker, `/etudiant/index.html` s'ouvre sans donnée, reçoit `401` de l'API puis renvoie vers `/login?expired`) | [ ] À tester | |
 | S-02 | Sécurité | Accès anonyme à `GET /api/etudiant/stage` | HTTP `401`, `Content-Type: application/problem+json`, JSON `ProblemDetail` (`status: 401`) | [ ] À tester | |
 | S-03 | Sécurité | Connexion `ETUDIANT` puis accès à `/admin` et `/enseignant` | HTTP `403`, page `templates/error/403.html` sans *stack trace* | [ ] À tester | |
 | S-04 | Sécurité | Connexion `ADMIN` ou `ENSEIGNANT` puis accès à `/api/etudiant/profil` | HTTP `403`, JSON `ProblemDetail` (`status: 403`) | [ ] À tester | |
