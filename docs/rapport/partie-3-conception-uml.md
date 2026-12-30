@@ -2,7 +2,7 @@
 
 > Ticket #41 — rédaction : Ali Feki. Version à relire par l'équipe.
 
-Les diagrammes de cette partie sont réalisés au format draw.io, à partir du code de la branche `develop`. Pour rester lisibles, ils ne montrent que les attributs, les méthodes et les dépendances les plus utiles. Chaque diagramme est suivi d'un commentaire qui explique ce qu'il représente et pourquoi cette conception a été retenue.
+Les diagrammes de cette partie sont réalisés au format draw.io, à partir du code de la branche `develop`. Pour rester lisibles, les autres diagrammes que le diagramme de classes global ne montrent que les attributs, les méthodes et les dépendances les plus utiles. Chaque diagramme est suivi d'un commentaire qui explique ce qu'il représente et pourquoi cette conception a été retenue.
 
 Les images et leurs sources modifiables (`.drawio`) sont dans [`docs/rapport/images/`](images/).
 
@@ -22,7 +22,7 @@ Les images et leurs sources modifiables (`.drawio`) sont dans [`docs/rapport/ima
 
 *Figure 3.2 — Diagramme de classes global ([source draw.io](images/03-classes-global.drawio))*
 
-**Ce qu'il représente.** Les 11 classes du domaine. `Stage` est au centre, car il relie un étudiant, une entreprise et un encadrant.
+**Ce qu'il représente.** Les 11 classes du domaine, avec leurs attributs et leurs méthodes principales, et les 6 énumérations. `Stage` est au centre, car il relie un étudiant, une entreprise et un encadrant.
 
 **Pourquoi ce choix.**
 

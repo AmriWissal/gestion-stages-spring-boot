@@ -246,7 +246,7 @@ Les détails (commits, Pull Requests, fusion vers `main`, définition de « term
 | Contrat de l'API REST (12 endpoints) | [docs/api.md](docs/api.md) + Swagger UI (`/swagger-ui.html`) | #6, #20, #27, #30, #48, #85 |
 | Intégration continue (GitHub Actions) | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) | #10 |
 | Recette finale (checklist E2E) | [docs/recette-finale.md](docs/recette-finale.md) | #43 |
-| Rapport (6 parties) | [Partie 1](docs/rapport/partie-1-cahier-des-charges.md) · [Partie 2](docs/rapport/partie-2-architecture.md) · Partie 3 (#41) · [Partie 4](docs/rapport/partie-4-realisation-technique.md) · [Partie 5](docs/rapport/partie-5-collaboration.md) · [Partie 6](docs/rapport/partie-6-tests-deploiement.md) | #40, #41, #42 |
+| Rapport (6 parties) | **[Rapport complet (PDF)](docs/rapport/Rapport_Gestion_des_stages.pdf)** · [Partie 1](docs/rapport/partie-1-cahier-des-charges.md) · [Partie 2](docs/rapport/partie-2-architecture.md) · [Partie 3](docs/rapport/partie-3-conception-uml.md) · [Partie 4](docs/rapport/partie-4-realisation-technique.md) · [Partie 5](docs/rapport/partie-5-collaboration.md) · [Partie 6](docs/rapport/partie-6-tests-deploiement.md) | #40, #41, #42 |
 | Vidéo de présentation | dépôt sur la plateforme du cours | #44 |
 | Code source | ce dépôt, tag `v1.0.0` sur `main` | #43 |
 
@@ -260,7 +260,7 @@ Les détails (commits, Pull Requests, fusion vers `main`, définition de « term
 
 *Autres diagrammes disponibles dans `docs/uml/` : [`cas-utilisation.png`](docs/uml/cas-utilisation.png), [`classes-domaine.png`](docs/uml/classes-domaine.png), [`classes-presentation.png`](docs/uml/classes-presentation.png), [`paquetages.png`](docs/uml/paquetages.png), [`sequence-ssr.png`](docs/uml/sequence-ssr.png).*
 
-*Sources `.drawio` récemment ajoutées/mises à jour (exports PNG à générer depuis [app.diagrams.net](https://app.diagrams.net)) : [`sequence-csr-avancement.drawio`](docs/uml/sequence-csr-avancement.drawio) (#6), [`deploiement.drawio`](docs/uml/deploiement.drawio) et [`deploiement.md`](docs/uml/deploiement.md) (#8).*
+*Autres sources : [`sequence-csr-avancement.drawio`](docs/uml/sequence-csr-avancement.drawio) (#6), [`deploiement.png`](docs/uml/deploiement.png) et [`deploiement.md`](docs/uml/deploiement.md) (#8). Les diagrammes du rapport sont dans [`docs/rapport/images/`](docs/rapport/images/).*
 
 ### Captures d'écran de l'application
 
