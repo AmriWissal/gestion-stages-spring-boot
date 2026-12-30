@@ -4,6 +4,7 @@
 .vscode
 .env
 docs
+front
 target
 *.cmd
 *.md

@@ -58,16 +58,19 @@ Le `Dockerfile` a deux étapes :
 1. **compilation** avec Maven et le JDK 21 ;
 2. **exécution** avec un JRE 21 léger, sans Maven ni code source, et avec un compte non root.
 
-`docker-compose.yml` décrit deux services :
+`front/Dockerfile` crée une image Nginx avec les fichiers de l'espace étudiant.
+
+`docker-compose.yml` décrit trois services :
 
 | Élément | Rôle |
 |---|---|
 | `db` | MySQL 8.4, sans port ouvert vers l'extérieur |
-| `app` | Application, construite depuis le code et accessible sur le port 8080 |
+| `app` | Application Spring Boot, construite depuis le code, sans port ouvert vers l'extérieur |
+| `front` | Nginx : sert `/etudiant/`, transmet le reste à `app` ; seul service accessible, sur le port 8080 |
 | `healthcheck` | Vérifie que chaque service répond vraiment |
-| `depends_on` | L'application attend que la base soit prête |
+| `depends_on` | L'application attend la base, puis le front attend l'application |
 | `donnees-mysql` | Volume qui conserve les données |
-| `interne` | Réseau privé entre les deux services |
+| `interne` | Réseau privé entre les trois services |
 
 Les mots de passe se règlent dans un fichier `.env`, jamais envoyé sur GitHub. `.env.example` sert de modèle.
 

@@ -77,9 +77,9 @@ Les images et leurs sources modifiables (`.drawio`) sont dans [`docs/rapport/ima
 
 *Figure 3.7 — Diagramme de déploiement ([source draw.io](images/09-deploiement.drawio))*
 
-**Ce qu'il représente.** L'endroit où s'exécute chaque partie. Docker Compose lance deux conteneurs, l'application et MySQL, reliés par un réseau privé nommé `interne`. Seul le port 8080 de l'application est ouvert.
+**Ce qu'il représente.** L'endroit où s'exécute chaque partie. Docker Compose lance trois conteneurs, reliés par un réseau privé nommé `interne` : le front (Nginx), l'application (Spring Boot) et la base (MySQL). Seul le front a un port ouvert, le 8080. Il envoie les fichiers de l'espace étudiant et transmet les autres requêtes à l'application.
 
-**Pourquoi ce choix.** L'application et la base sont séparées pour pouvoir mettre à jour l'une sans toucher à l'autre. Les données sont dans un volume : elles restent disponibles si le conteneur est recréé.
+**Pourquoi ce choix.** Chaque conteneur a un seul rôle et peut être mis à jour sans toucher aux autres. Le navigateur garde une seule adresse : la session et la protection CSRF marchent sans réglage CORS. Les données sont dans un volume : elles restent disponibles si le conteneur est recréé.
 
 ## 3.8 Diagramme de séquence SSR : valider une étape
 

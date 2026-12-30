@@ -87,10 +87,11 @@ Deux requêtes simultanées pourraient toutes deux constater qu'un étudiant n'a
 | Nœud | Contenu | Communication |
 |---|---|---|
 | Poste client | Navigateur | HTTP vers le port 8080 |
+| Conteneur `front` | Nginx 1.28, HTML et JavaScript de l'espace étudiant | HTTP vers `app`, port 8080 du réseau interne |
 | Conteneur `app` | Java 21, Tomcat intégré, application | JDBC vers `db`, port 3306 |
 | Conteneur `db` | MySQL 8.4, volume `donnees-mysql` | Réseau interne seulement |
 
-La base n'est pas accessible depuis l'extérieur de Docker. La configuration est détaillée dans la [partie 6](partie-6-tests-deploiement.md).
+Seul `front` est accessible depuis l'extérieur de Docker. La configuration est détaillée dans la [partie 6](partie-6-tests-deploiement.md).
 
 ## 2.7 Limites et évolutions
 

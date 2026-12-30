@@ -25,14 +25,14 @@ Les versions ci-dessous proviennent directement de `pom.xml`, `Dockerfile` et `d
 
 ## 4.2 Architecture applicative côté API REST et front CSR
 
-L'espace étudiant est servi sous `src/main/resources/static/etudiant/` sans étape de compilation JavaScript (`npm` non requis) :
+L'espace étudiant se trouve dans `front/static/etudiant/`. Avec Docker, il est servi par un conteneur Nginx séparé, sans étape de compilation JavaScript (`npm` non requis) :
 
 - **`index.html`** : coquille HTML5 pure (aucun attribut Thymeleaf `th:*`), chargeant Bootstrap 5.3.3 depuis le WebJar local, `/css/stages.css` et `styles.css`.
 - **`api.js`** : client `fetch()` centralisé (`get`, `post`, `put`, `del`, `logout`), transmettant `credentials: "same-origin"`, lisant le cookie `XSRF-TOKEN` pour l'en-tête `X-XSRF-TOKEN`, détectant les expirations de session (`401` ou redirection `/login` → `/login?expired`), gérant `204 No Content` et traduisant les réponses `ProblemDetail` en instances `ApiError`.
 - **`forms.js`** : utilitaires réutilisables (`clearFormErrors`, `showFieldError`, `applyApiFormErrors`, `setSubmitting`, `showToast`, `isValidHttpUrl`).
 - **`app.js`** : orchestration des appels en deux temps via `Promise.allSettled` (`profil` et `stage`, puis `etapes`, `livrables`, `reunions` et `observations`), mise à jour du DOM sans rechargement et rendu exclusif par `createElement` / `textContent` pour prévenir toute faille XSS.
 
-Chaque requête suit un trajet strict : `static/etudiant/api.js` → `EtudiantRestController` → interface `@Service` (`EtudiantService`, `StageService`, `LivrableService`, `AvancementService`, `SuiviService`) → `@Repository` → entité JPA → DTO `record` JSON.
+Chaque requête suit un trajet strict : `front/static/etudiant/api.js` → Nginx → `EtudiantRestController` → interface `@Service` (`EtudiantService`, `StageService`, `LivrableService`, `AvancementService`, `SuiviService`) → `@Repository` → entité JPA → DTO `record` JSON.
 
 > **[Figure 2 — À insérer : `docs/rapport/images/sequence-csr-avancement.png`]** — *Diagramme de séquence CSR (déclaration d'avancement sur un livrable). Non présent dans `docs/uml/` sur cette branche : à ajouter depuis la source de conception #6 si disponible.*
 

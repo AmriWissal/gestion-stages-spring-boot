@@ -87,9 +87,13 @@ src/main/java/tn/iit/stages/
 
 src/main/resources/
 ├── templates/           layout.html, admin/, enseignant/, error/, login.html
-├── static/etudiant/     front CSR (index.html, styles.css, api.js, forms.js, app.js)
 ├── static/css/          styles partagés (stages.css, statistiques.css)
 └── application.yml      + application-dev.yml, application-test.yml
+
+front/                   conteneur du front étudiant
+├── Dockerfile           image Nginx
+├── nginx.conf           sert /etudiant/ et transmet le reste à Spring Boot
+└── static/etudiant/     front CSR (index.html, styles.css, api.js, forms.js, app.js)
 ```
 
 ---
@@ -299,14 +303,14 @@ cd gestion-stages-spring-boot
   cp .env.example .env
   ```
 
-Construire et démarrer les services (`app` et `db` MySQL 8.4) :
+Construire et démarrer les trois services (`front` Nginx, `app` Spring Boot et `db` MySQL 8.4) :
 
 ```powershell
 docker compose up --build -d
 docker compose logs -f app
 ```
 
-L'application démarre une fois que le `healthcheck` MySQL est sain (`service_healthy`). Elle est ensuite accessible sur `http://localhost:8080`.
+L'application démarre une fois que le `healthcheck` MySQL est sain (`service_healthy`). Le conteneur `front` démarre en dernier. Tout est ensuite accessible sur `http://localhost:8080`.
 
 | Action | Commande |
 |---|---|
