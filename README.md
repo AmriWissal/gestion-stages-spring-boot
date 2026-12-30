@@ -243,7 +243,8 @@ Les détails (commits, Pull Requests, fusion vers `main`, définition de « term
 |---|---|---|
 | Cahier des charges | [docs/cahier-des-charges.md](docs/cahier-des-charges.md) | #1 |
 | Diagrammes UML (sources draw.io `.drawio` + export PNG, commentés) | `docs/uml/` | #2 à #8 |
-| Contrat de l'API REST | [docs/api.md](docs/api.md) + Swagger UI (`/swagger-ui.html`) | #6, #20, #27, #30, #48 |
+| Contrat de l'API REST (12 endpoints) | [docs/api.md](docs/api.md) + Swagger UI (`/swagger-ui.html`) | #6, #20, #27, #30, #48, #85 |
+| Intégration continue (GitHub Actions) | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) | #10 |
 | Recette finale (checklist E2E) | [docs/recette-finale.md](docs/recette-finale.md) | #43 |
 | Rapport (6 parties) | [Partie 1](docs/rapport/partie-1-cahier-des-charges.md) · [Partie 2](docs/rapport/partie-2-architecture.md) · Partie 3 (#41) · [Partie 4](docs/rapport/partie-4-realisation-technique.md) · [Partie 5](docs/rapport/partie-5-collaboration.md) · [Partie 6](docs/rapport/partie-6-tests-deploiement.md) | #40, #41, #42 |
 | Vidéo de présentation | dépôt sur la plateforme du cours | #44 |
@@ -258,6 +259,8 @@ Les détails (commits, Pull Requests, fusion vers `main`, définition de « term
 ![Diagramme de composants](docs/uml/composants.png)
 
 *Autres diagrammes disponibles dans `docs/uml/` : [`cas-utilisation.png`](docs/uml/cas-utilisation.png), [`classes-domaine.png`](docs/uml/classes-domaine.png), [`classes-presentation.png`](docs/uml/classes-presentation.png), [`paquetages.png`](docs/uml/paquetages.png), [`sequence-ssr.png`](docs/uml/sequence-ssr.png).*
+
+*Sources `.drawio` récemment ajoutées/mises à jour (exports PNG à générer depuis [app.diagrams.net](https://app.diagrams.net)) : [`sequence-csr-avancement.drawio`](docs/uml/sequence-csr-avancement.drawio) (#6), [`deploiement.drawio`](docs/uml/deploiement.drawio) et [`deploiement.md`](docs/uml/deploiement.md) (#8).*
 
 ### Captures d'écran de l'application
 
