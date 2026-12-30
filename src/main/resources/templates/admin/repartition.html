@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<body>
+<section class="panel repartition" th:fragment="graphique(titre, type, lignes)" th:attr="data-type=${type}">
+  <h2 th:text="${titre}"></h2>
+  <p th:if="${lignes.isEmpty()}">Aucune donnée pour cette répartition.</p>
+  <div th:unless="${lignes.isEmpty()}" class="contenu">
+    <div class="trace" hidden><canvas role="img" th:attr="aria-label=${titre}"></canvas></div>
+    <details open>
+      <summary>Valeurs détaillées</summary>
+      <dl>
+        <div th:each="ligne : ${lignes}" class="valeur" th:attr="data-nombre=${ligne.nombre}">
+          <dt th:text="${ligne.libelle}"></dt><dd th:text="${ligne.nombre}"></dd>
+        </div>
+      </dl>
+    </details>
+  </div>
+</section>
+</body></html>

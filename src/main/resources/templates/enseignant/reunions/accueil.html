@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"></head>
+<body>
+<div class="shell dossiers" th:with="sectionActive='reunions'">
+  <div th:replace="~{layout :: menu}"></div>
+  <main class="text-break">
+    <div th:replace="~{layout :: header}"></div>
+    <div class="chemin"><a th:href="@{/enseignant}">Encadrement</a> /
+      <a th:href="@{/enseignant/reunions}">Réunions</a></div>
+    <div th:replace="~{layout :: messages}"></div>
+<section class="panel p-4">
+  <small>Encadrement</small>
+  <h1>Réunions de suivi</h1>
+  <p th:unless="${disponible}">Le service des réunions est indisponible.</p>
+  <div th:if="${disponible}">
+    <p th:if="${stages.isEmpty()}">Aucun stage affecté.</p>
+    <p th:unless="${stages.isEmpty()}">Choisissez un stage pour consulter ou planifier ses réunions.</p>
+    <div class="border-top py-3 d-flex align-items-center flex-wrap justify-content-between gap-3" th:each="st : ${stages}">
+      <div><strong th:text="${st.etudiant}"></strong><p class="mb-0" th:text="|${st.sujet} · ${st.entreprise}|"></p></div>
+      <a class="action" th:href="@{/enseignant/reunions/{sid}(sid=${st.id})}">Voir les réunions</a>
+    </div>
+  </div>
+</section>
+<div th:replace="~{layout :: footer}"></div>
+</main></div></body></html>

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"></head>
+<body>
+<div class="shell dossiers stats" th:with="sectionActive='statistiques'">
+  <div th:replace="~{layout :: menu}"></div>
+  <main>
+    <div th:replace="~{layout :: header}"></div>
+    <div class="chemin"><a th:href="@{/admin}">Administration</a> / Statistiques</div>
+    <section class="hero">
+      <small>Suivi pédagogique</small>
+      <h1>Tableau de bord des stages</h1>
+      <p>Vue d’ensemble des stages, de l’encadrement et des réunions.</p>
+    </section>
+    <section th:if="${stats == null}" class="panel mt-4">
+      <h2>Statistiques indisponibles</h2>
+      <p>Les indicateurs ne sont pas disponibles pour le moment.</p>
+    </section>
+    <th:block th:if="${stats != null}">
+      <dl class="indicateurs">
+        <div><dt>Stages enregistrés</dt><dd th:text="${stats.totalStages}"></dd></div>
+        <div><dt>Étapes validées</dt><dd th:text="${stats.tauxEtapesValidees == null ? '—' : #numbers.formatDecimal(stats.tauxEtapesValidees,1,1,'COMMA') + ' %'}"></dd></div>
+        <div><dt>Étudiants sans stage</dt><dd th:text="${stats.sansStage}"></dd></div>
+        <div><dt>Réunions du mois</dt><dd th:text="${stats.reunionsDuMois}"></dd></div>
+      </dl>
+      <p class="panel" th:if="${stats.totalStages == 0}">Aucun stage enregistré. Les répartitions apparaîtront dès le premier stage.</p>
+      <div class="repartitions" th:if="${stats.totalStages > 0}">
+        <div th:replace="~{admin/repartition :: graphique('Stages par statut','statut',${stats.statuts})}"></div>
+        <div th:replace="~{admin/repartition :: graphique('Stages par entreprise','entreprise',${stats.entreprises})}"></div>
+        <div th:replace="~{admin/repartition :: graphique('Stages par encadrant','encadrant',${stats.encadrants})}"></div>
+      </div>
+    </th:block>
+    <div th:replace="~{layout :: footer}"></div>
+  </main>
+</div>
+<th:block th:if="${stats != null and stats.totalStages > 0}">
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.js" referrerpolicy="no-referrer"></script>
+  <script defer th:src="@{/js/statistiques.js}"></script>
+</th:block>
+</body></html>

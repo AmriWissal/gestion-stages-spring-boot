@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"></head>
+<body>
+<div class="shell dossiers" th:with="sectionActive='etudiants'">
+  <div th:replace="~{layout :: menu}"></div>
+  <main class="edition">
+    <div th:replace="~{layout :: header}"></div>
+    <div th:replace="~{layout :: messages}"></div>
+    <div class="chemin"><a th:href="@{/admin}">Administration</a> / <a th:href="@{/admin/etudiants}">Étudiants</a></div>
+    <section class="panel p-3 p-md-4 text-break mb-4">
+<h1 th:text="${id == null ? 'Nouvel étudiant' : 'Modifier le dossier'}"></h1>
+<p>Tous les champs sont obligatoires.</p>
+<form class="grille" th:object="${saisie}" method="post"
+      th:action="${id == null} ? @{/admin/etudiants} : @{/admin/etudiants/{ref}/modifier(ref=${id})}">
+  <p role="alert" th:each="message : ${#fields.globalErrors()}" th:text="${message}"></p>
+  <div class="large">
+    <label for="matricule">Matricule</label>
+    <input class="form-control" type="text" id="matricule" placeholder="Ex. IIT-115" required th:field="*{matricule}" aria-describedby="matricule-erreur">
+    <p role="alert" id="matricule-erreur" th:errors="*{matricule}"></p>
+  </div>
+  <div>
+    <label for="nom">Nom</label>
+    <input class="form-control" type="text" id="nom" required th:field="*{nom}" aria-describedby="nom-erreur">
+    <p role="alert" id="nom-erreur" th:errors="*{nom}"></p>
+  </div>
+  <div>
+    <label for="prenom">Prénom</label>
+    <input class="form-control" type="text" id="prenom" required th:field="*{prenom}" aria-describedby="prenom-erreur">
+    <p role="alert" id="prenom-erreur" th:errors="*{prenom}"></p>
+  </div>
+  <div>
+    <label for="email">E-mail</label>
+    <input class="form-control" type="email" id="email" placeholder="prenom.nom@example.org" required th:field="*{email}" aria-describedby="email-erreur">
+    <p role="alert" id="email-erreur" th:errors="*{email}"></p>
+  </div>
+  <div th:if="${id == null}">
+    <label for="motDePasse">Mot de passe initial</label>
+    <input class="form-control" type="password" id="motDePasse" required name="motDePasse" autocomplete="new-password" aria-describedby="motDePasse-erreur">
+    <p role="alert" id="motDePasse-erreur" th:errors="*{motDePasse}"></p>
+  </div>
+  <div class="large commandes">
+    <a th:href="@{/admin/etudiants}">Annuler</a>
+    <button type="submit" th:text="${id == null ? 'Créer le dossier' : 'Enregistrer les modifications'}">Enregistrer</button>
+  </div>
+</form>
+    </section>
+    <div th:replace="~{layout :: footer}"></div>
+  </main>
+</div>
+</body>
+</html>

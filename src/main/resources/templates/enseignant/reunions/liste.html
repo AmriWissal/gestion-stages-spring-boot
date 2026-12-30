@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"></head>
+<body>
+<div class="shell dossiers" th:with="sectionActive='reunions'">
+  <div th:replace="~{layout :: menu}"></div>
+  <main class="text-break">
+    <div th:replace="~{layout :: header}"></div>
+    <div class="chemin"><a th:href="@{/enseignant}">Encadrement</a> /
+      <a th:href="@{/enseignant/reunions}">Réunions</a></div>
+    <div th:replace="~{layout :: messages}"></div>
+<section class="hero mb-4">
+  <small th:text="${stage.matricule}"></small>
+  <h1 th:text="${stage.etudiant}"></h1>
+  <p th:text="|${stage.sujet} · ${stage.entreprise}|"></p>
+  <a class="action" th:href="@{/enseignant/reunions/{sid}/nouvelle(sid=${stage.id})}">+ Planifier une réunion</a>
+</section>
+<h2>Réunions de suivi</h2>
+<p th:if="${reunions.isEmpty()}">Aucune réunion pour ce stage.</p>
+<section class="panel p-4 mb-3" th:each="r : ${reunions}" th:with="p=${r.saisie}">
+  <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+    <h2 th:text="${p.objet}"></h2>
+    <span th:switch="${r.etat.name()}">
+      <span th:case="'PLANIFIEE'" class="badge text-bg-primary">Planifiée</span>
+      <span th:case="'TENUE'" class="badge text-bg-success">Tenue</span>
+      <span th:case="'ANNULEE'" class="badge text-bg-secondary">Annulée</span>
+    </span>
+  </div>
+  <strong th:text="|${#temporals.format(p.dateHeure,'dd/MM/yyyy · HH:mm')} · ${p.dureeMinutes} min|"></strong>
+  <p th:text="${p.lieu}"></p>
+  <p th:if="${!#strings.isEmpty(p.lienVisio)}">Visioconférence · <span th:text="${p.lienVisio}"></span></p>
+  <p style="white-space:pre-wrap" th:text="${p.ordreDuJour}"></p>
+  <div th:if="${r.etat.name() == 'TENUE'}">
+    <strong>Compte rendu</strong><p style="white-space:pre-wrap" th:text="${r.compteRendu}"></p>
+  </div>
+  <div class="border-top pt-3" th:if="${r.etat.name() == 'PLANIFIEE'}">
+    <a th:href="@{/enseignant/reunions/{sid}/{id}/modifier(sid=${stage.id},id=${r.id})}">Modifier la réunion</a>
+    <details class="mt-3">
+      <summary>Rédiger le compte rendu</summary>
+      <form method="post" th:action="@{/enseignant/reunions/{sid}/{id}/compte-rendu(sid=${stage.id},id=${r.id})}">
+        <label class="d-block my-3">Décisions et prochaines actions
+          <textarea class="form-control" name="texte" rows="4" required maxlength="8000"></textarea>
+        </label>
+        <button type="submit">Enregistrer et marquer comme tenue</button>
+      </form>
+    </details>
+    <details class="mt-3">
+      <summary class="text-danger">Annuler la réunion</summary>
+      <form method="post" th:action="@{/enseignant/reunions/{sid}/{id}/annuler(sid=${stage.id},id=${r.id})}">
+        <p>La réunion restera visible dans l’historique.</p>
+        <button class="bg-danger" type="submit">Confirmer l’annulation</button>
+      </form>
+    </details>
+  </div>
+</section>
+<a th:href="@{/enseignant/stages/{sid}(sid=${stage.id})}">Retour à la fiche de stage</a>
+<div th:replace="~{layout :: footer}"></div>
+</main></div></body></html>

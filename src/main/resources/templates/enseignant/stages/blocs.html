@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="progression(taux)" class="d-flex gap-2 align-items-center">
+  <progress style="accent-color:#09695f;width:8rem" max="100" th:value="${taux}" aria-label="Avancement du stage"></progress>
+  <strong th:text="|${taux} %|"></strong>
+</div>
+<section class="panel p-4 mb-3" th:fragment="journal(titre, elements)">
+  <h2 th:text="${titre}"></h2>
+  <p th:if="${elements.isEmpty()}">Aucun élément enregistré.</p>
+  <div class="border-top py-2" th:each="e : ${elements}">
+    <time class="text-secondary me-3" th:text="${#temporals.format(e.date,'dd/MM/yyyy')}"></time>
+    <strong th:text="${e.titre}"></strong>
+    <p class="mb-0" th:text="${e.description}"></p>
+  </div>
+</section>
+</body></html>

@@ -12,7 +12,8 @@ Closes #
 
 ## Vérifications
 
-- [ ] La branche est à jour avec `main`
+- [ ] La PR vise la bonne branche (`develop` pour un ticket, `main` seulement pour une release)
+- [ ] La branche est à jour avec `develop`
 - [ ] Le projet compile et les tests passent en local
 - [ ] Les critères d'acceptation du ticket sont remplis
 - [ ] Pas de mot de passe ni de secret dans le code

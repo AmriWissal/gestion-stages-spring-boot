@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"></head>
+<body>
+<div class="shell dossiers" th:with="sectionActive='stages'">
+  <div th:replace="~{layout :: menu}"></div>
+  <main>
+    <div th:replace="~{layout :: header}"></div>
+    <div th:replace="~{layout :: messages}"></div>
+    <div class="chemin"><a th:href="@{/admin}">Administration</a> / <a th:href="@{/admin/stages}">Stages</a></div>
+    <section class="panel p-3 p-md-4 text-break mb-4">
+<h1>Stages</h1><p role="alert">Le service des stages est indisponible.</p>
+</section>
+<div th:replace="~{layout :: footer}"></div>
+</main></div></body></html>

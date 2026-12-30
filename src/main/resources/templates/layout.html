@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IIT · Gestion des stages</title>
+<link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+<link rel="stylesheet" th:href="@{/css/stages.css}">
+<link rel="stylesheet" th:if="${pageStatistiques == true}" th:href="@{/css/statistiques.css}">
+</head>
+<body>
+<aside th:fragment="menu"><div class="brand"><b>IIT</b> Portail des stages</div>
+<nav sec:authorize="hasRole('ADMIN')" aria-label="Administration">
+<a th:attr="aria-current=${sectionActive == null ? 'page' : null}" th:href="@{/admin}">Accueil · Administration</a>
+<a th:attr="aria-current=${sectionActive == 'etudiants' ? 'page' : null}" th:href="@{/admin/etudiants}">Étudiants</a>
+<a th:attr="aria-current=${sectionActive == 'enseignants' ? 'page' : null}" th:href="@{/admin/enseignants}">Enseignants</a>
+<a th:attr="aria-current=${sectionActive == 'entreprises' ? 'page' : null}" th:href="@{/admin/entreprises}">Entreprises</a>
+<a th:attr="aria-current=${sectionActive == 'stages' ? 'page' : null}" th:href="@{/admin/stages}">Stages</a>
+<a th:attr="aria-current=${sectionActive == 'statistiques' ? 'page' : null}" th:href="@{/admin/statistiques}">Statistiques</a>
+</nav>
+<nav sec:authorize="hasRole('ENSEIGNANT')" aria-label="Encadrement">
+<a th:attr="aria-current=${sectionActive == null ? 'page' : null}" th:href="@{/enseignant}">Accueil · Encadrement</a>
+<a th:attr="aria-current=${sectionActive == 'suivi' ? 'page' : null}" th:href="@{/enseignant/stages}">Mes stagiaires</a>
+<a th:attr="aria-current=${sectionActive == 'reunions' ? 'page' : null}" th:href="@{/enseignant/reunions}">Réunions</a>
+<a th:href="@{/enseignant/stages}">Étapes et observations</a>
+</nav></aside>
+<header th:fragment="header">
+<strong sec:authentication="name">Utilisateur</strong>
+<form method="post" th:action="@{/logout}"><button>Déconnexion</button></form>
+</header>
+<div th:fragment="messages" aria-live="polite">
+<p role="status" th:if="${success}" th:text="${success}"></p>
+<p role="alert" th:if="${error}" th:text="${error}"></p>
+</div>
+<footer th:fragment="footer">Institut International de Technologie · Sfax</footer>
+</body></html>

@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head}"></head>
+<body><main class="auth"><section class="hero"><div class="brand"><b>IIT</b> Portail des stages</div><small>Institut International de Technologie</small><h1>Le suivi des stages</h1><p>Un espace pour organiser les affectations, suivre les étudiants et préparer les réunions.</p></section><section class="panel"><h2>Connexion</h2><div th:replace="~{layout :: messages}"></div><p role="alert" th:if="${param.error}">Identifiant ou mot de passe incorrect.</p>
+<p role="status" th:if="${param.logout}">Vous êtes déconnecté.</p>
+<form method="post" th:action="@{/login}"><label for="u">Identifiant</label>
+<input class="form-control" id="u" name="username" autocomplete="username" required>
+<label for="p">Mot de passe</label>
+<input class="form-control" type="password" id="p" name="password" autocomplete="current-password" required><button>Se connecter</button></form></section></main><div th:replace="~{layout :: footer}"></div></body></html>

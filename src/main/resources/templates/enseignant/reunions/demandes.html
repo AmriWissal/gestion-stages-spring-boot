@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<body>
+<section th:fragment="bloc(accueil)" class="panel p-4 my-4 text-break">
+  <h2>Demandes de réunion en attente</h2>
+  <p th:if="${demandes == null}">Service des demandes indisponible.</p>
+  <p th:if="${demandes != null and demandes.isEmpty()}">Aucune demande en attente.</p>
+  <div class="border-top py-3" th:each="d : ${demandes}">
+    <div class="d-flex flex-wrap gap-3 justify-content-between">
+      <strong th:text="${d.objet}"></strong>
+      <a class="link-success" th:href="@{/enseignant/stages/{sid}(sid=${d.stageId})}" th:text="${d.etudiant}"></a>
+    </div>
+    <p class="mt-2 mb-1" th:text="${d.ordreDuJour}"></p>
+    <p th:if="${d.souhaite != null}" th:text="|Créneau souhaité · ${#temporals.format(d.souhaite,'dd/MM/yyyy · HH:mm')}|"></p>
+    <details class="mt-2">
+      <summary class="link-success">Accepter</summary>
+      <form class="mt-3 grille" method="post" th:action="@{/enseignant/stages/{sid}/demandes/{id}/accepter(sid=${d.stageId},id=${d.id})}">
+        <input type="hidden" name="accueil" th:value="${accueil}">
+        <label class="large">Date et heure retenues (Tunis)
+          <input type="datetime-local" name="dateHeure" class="form-control" required
+                 th:value="${d.creneau()}">
+        </label>
+        <p class="mb-0">Indiquez un lieu, un lien de visioconférence ou les deux.</p>
+        <label>Lieu<input class="form-control" name="lieu" maxlength="255" placeholder="Salle B12"></label>
+        <label>Lien de visioconférence<input class="form-control" name="lienVisio" type="url" maxlength="2048" placeholder="https://…"></label>
+        <div class="commandes large"><button type="submit">Confirmer et planifier</button></div>
+      </form>
+    </details>
+    <details class="mt-3">
+      <summary class="text-danger">Refuser</summary>
+      <form method="post" th:action="@{/enseignant/stages/{sid}/demandes/{id}/refuser(sid=${d.stageId},id=${d.id})}">
+        <input type="hidden" name="accueil" th:value="${accueil}">
+        <label class="d-block my-3">Motif du refus
+          <textarea class="form-control" name="motif" rows="3" required maxlength="2000"></textarea>
+        </label>
+        <button type="submit" class="bg-danger">Confirmer le refus</button>
+      </form>
+    </details>
+  </div>
+</section>
+</body></html>

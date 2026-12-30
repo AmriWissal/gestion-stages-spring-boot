@@ -1,0 +1,30 @@
+@startuml
+participant "Navigateur" as P0
+participant "EnseignantController" as P1
+participant "SuiviService" as P2
+participant "EtapeStageRepository" as P3
+participant "Vue Thymeleaf" as P4
+P0 -> P1: POST /enseignant/etapes/{id}/valider
+P1 -> P2: validerEtape(id, enseignantConnecte)
+P2 -> P3: findById(id)
+P3 --> P2: Étape et encadrant du stage
+alt alt   /   Encadrant non affecté au stage
+P2 --> P1: Accès refusé
+P1 --> P0: 403 - Accès interdit
+else else   /   Étape déjà validée
+P2 --> P1: Conflit de validation
+P1 --> P0: 302 - Retour avec message flash
+else else   /   Validation autorisée
+P2 -> P3: save(etape validée)
+P3 --> P2: Étape enregistrée
+P2 --> P1: Succès
+P1 --> P0: 302 - Retour avec message flash
+end
+opt Après redirection uniquement   /   Relecture de la fiche et affichage du message
+P0 -> P1: GET /enseignant/stages/{idStage}
+P1 -> P2: chargerFiche(idStage, principal)
+P2 --> P1: StageDto
+P1 -> P4: Spring MVC résout la vue enseignant/fiche avec le modèle et le message flash
+P4 --> P0: 200 - Fiche HTML actualisée
+end
+@enduml

@@ -1,0 +1,44 @@
+# Configuration commune à tous les profils
+gestion:
+  # Nombre maximum de stages actifs par encadrant
+  max-stages-par-encadrant: 8
+  demo:
+    # Mot de passe des comptes de démonstration, créés avec les profils dev et demo
+    mot-de-passe: ${DEMO_PASSWORD:Demo2026!}
+
+spring:
+  application:
+    name: gestion-stages
+  profiles:
+    default: dev
+  datasource:
+    hikari:
+      # Après l'attente d'un verrou, la transaction relit les dernières valeurs enregistrées
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+  jpa:
+    # Les vues ne reçoivent que des DTO : pas de session ouverte pendant le rendu
+    open-in-view: false
+  web:
+    resources:
+      # Le dernier dossier sert le front étudiant en local et pendant les tests.
+      # Avec Docker, il n'est pas dans l'image : c'est le conteneur « front » qui le sert.
+      static-locations: classpath:/META-INF/resources/,classpath:/resources/,classpath:/static/,classpath:/public/,file:./front/static/
+
+# Sécurité : ne jamais exposer de traces techniques sur les pages d'erreur
+server:
+  error:
+    whitelabel:
+      enabled: false
+    include-stacktrace: never
+    include-message: never
+    include-exception: false
+    include-binding-errors: never
+
+# Documentation OpenAPI / Swagger UI (limitée à l'API REST)
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+  packages-to-scan: tn.iit.stages.controller.api
+  paths-to-match: /api/**

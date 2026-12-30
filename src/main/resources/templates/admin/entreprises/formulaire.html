@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"></head>
+<body>
+<div class="shell dossiers" th:with="sectionActive='entreprises'">
+  <div th:replace="~{layout :: menu}"></div>
+  <main class="edition">
+    <div th:replace="~{layout :: header}"></div>
+    <div th:replace="~{layout :: messages}"></div>
+    <div class="chemin"><a th:href="@{/admin}">Administration</a> / <a th:href="@{/admin/entreprises}">Entreprises</a></div>
+    <section class="panel p-3 p-md-4 text-break mb-4">
+<h1 th:text="${id == null ? 'Nouvelle entreprise' : 'Modifier le dossier'}"></h1>
+<p>Les champs marqués * sont obligatoires.</p>
+<form class="grille" th:object="${saisie}" method="post"
+      th:action="${id == null} ? @{/admin/entreprises} : @{/admin/entreprises/{ref}/modifier(ref=${id})}">
+  <p role="alert" th:each="message : ${#fields.globalErrors()}" th:text="${message}"></p>
+  <div>
+    <label for="raisonSociale">Raison sociale *</label>
+    <input class="form-control" type="text" id="raisonSociale" required maxlength="254" th:field="*{raisonSociale}" aria-describedby="raisonSociale-erreur">
+    <p role="alert" id="raisonSociale-erreur" th:errors="*{raisonSociale}"></p>
+  </div>
+  <div>
+    <label for="secteur">Secteur</label>
+    <input class="form-control" type="text" id="secteur"  maxlength="254" th:field="*{secteur}" aria-describedby="secteur-erreur">
+    <p role="alert" id="secteur-erreur" th:errors="*{secteur}"></p>
+  </div>
+  <div>
+    <label for="adresse">Adresse</label>
+    <input class="form-control" type="text" id="adresse"  maxlength="254" th:field="*{adresse}" aria-describedby="adresse-erreur">
+    <p role="alert" id="adresse-erreur" th:errors="*{adresse}"></p>
+  </div>
+  <div>
+    <label for="ville">Ville *</label>
+    <input class="form-control" type="text" id="ville" required maxlength="254" th:field="*{ville}" aria-describedby="ville-erreur">
+    <p role="alert" id="ville-erreur" th:errors="*{ville}"></p>
+  </div>
+  <div>
+    <label for="emailContact">E-mail de contact *</label>
+    <input class="form-control" type="email" id="emailContact" required maxlength="254" th:field="*{emailContact}" aria-describedby="emailContact-erreur">
+    <p role="alert" id="emailContact-erreur" th:errors="*{emailContact}"></p>
+  </div>
+  <div>
+    <label for="telephone">Téléphone</label>
+    <input class="form-control" type="tel" id="telephone"  maxlength="254" th:field="*{telephone}" aria-describedby="telephone-erreur">
+    <p role="alert" id="telephone-erreur" th:errors="*{telephone}"></p>
+  </div>
+  <div>
+    <label for="tuteurNom">Nom du tuteur</label>
+    <input class="form-control" type="text" id="tuteurNom"  maxlength="254" th:field="*{tuteurNom}" aria-describedby="tuteurNom-erreur">
+    <p role="alert" id="tuteurNom-erreur" th:errors="*{tuteurNom}"></p>
+  </div>
+  <div>
+    <label for="tuteurEmail">E-mail du tuteur</label>
+    <input class="form-control" type="email" id="tuteurEmail"  maxlength="254" th:field="*{tuteurEmail}" aria-describedby="tuteurEmail-erreur">
+    <p role="alert" id="tuteurEmail-erreur" th:errors="*{tuteurEmail}"></p>
+  </div>
+  <div class="large commandes">
+    <a th:href="@{/admin/entreprises}">Annuler</a>
+    <button type="submit" th:text="${id == null ? 'Créer le dossier' : 'Enregistrer les modifications'}">Enregistrer</button>
+  </div>
+</form>
+    </section>
+    <div th:replace="~{layout :: footer}"></div>
+  </main>
+</div>
+</body>
+</html>
